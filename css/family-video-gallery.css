@@ -44,3 +44,10 @@
 @media (prefers-reduced-motion:reduce) {
   .family-video-gallery * { scroll-behavior:auto !important; }
 }
+
+/* Entrada desde la pantalla personal, antes del resto de contenidos. */
+.affiliate-family-gallery-cta { display:grid; gap:9px; margin:18px 0; padding:20px; border:1px solid #9996; border-radius:16px; background:rgba(127,127,127,.075); }
+.affiliate-family-gallery-cta strong { font-size:clamp(18px,3vw,23px); line-height:1.28; }
+.affiliate-family-gallery-cta p { margin:0; max-width:64ch; font-size:15px; line-height:1.55; }
+.affiliate-family-gallery-button { justify-self:start; min-height:48px; padding:12px 20px; border:0; border-radius:11px; background:#f4a261; color:#111; font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+.affiliate-family-gallery-button:focus-visible { outline:3px solid #f4a261; outline-offset:3px; }
