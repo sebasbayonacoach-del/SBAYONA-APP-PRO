@@ -1,6 +1,7 @@
 // BAYONA — Galería accesible para atletas y familias.
 // Reutiliza el catálogo existente; no descarga ni republica sus vídeos.
 import { FAMILY_VIDEO_CATEGORIES, familyVideoPage } from "../family-video-catalog.js";
+import { t } from "../i18n.js";
 import { makeProplayerPreview, disposeProplayerPreviews } from "./proplayer-preview.js";
 
 function node(tag, className = "", text) {
@@ -19,16 +20,16 @@ function action(label, className, handler) {
 
 export function renderFamilyVideoGallery(body, records, { onPlay, onAdvanced } = {}) {
   const root = node("section", "family-video-gallery");
-  root.setAttribute("aria-label", "Galería de vídeos de ejercicios");
+  root.setAttribute("aria-label", t("family.gallery.aria"));
 
   const hero = node("header", "family-video-hero");
   hero.append(
-    node("span", "family-video-eyebrow", "BAYONA · TU BIBLIOTECA"),
-    node("h2", "", "Ejercicios en vídeo, a tu ritmo"),
-    node("p", "", "Busca un movimiento, elige una categoría y abre su demostración. No necesitas usar las herramientas del entrenador.")
+    node("span", "family-video-eyebrow", t("family.gallery.eyebrow")),
+    node("h2", "", t("family.gallery.title")),
+    node("p", "", t("family.gallery.intro"))
   );
   const heroActions = node("div", "family-video-hero-actions");
-  heroActions.append(action("Ver biblioteca técnica completa", "family-video-outline", () => {
+  heroActions.append(action(t("family.gallery.advanced"), "family-video-outline", () => {
     disposeProplayerPreviews(cards);
     onAdvanced?.();
   }));
@@ -36,13 +37,13 @@ export function renderFamilyVideoGallery(body, records, { onPlay, onAdvanced } =
   root.append(hero);
 
   const filters = node("div", "family-video-toolbar");
-  const searchLabel = node("label", "family-video-label", "¿Qué ejercicio quieres encontrar?");
+  const searchLabel = node("label", "family-video-label", t("family.gallery.searchLabel"));
   const search = node("input", "family-video-search");
   search.id = "family-video-search";
   search.type = "search";
   search.autocomplete = "off";
-  search.placeholder = "Ej. sentadilla, espalda, movilidad…";
-  search.setAttribute("aria-label", "Buscar ejercicio por nombre o músculo");
+  search.placeholder = t("family.gallery.searchPlaceholder");
+  search.setAttribute("aria-label", t("family.gallery.searchAria"));
   searchLabel.htmlFor = search.id;
   const searchField = node("div", "family-video-search-wrap");
   searchField.append(searchLabel, search);
@@ -50,11 +51,11 @@ export function renderFamilyVideoGallery(body, records, { onPlay, onAdvanced } =
 
   const categories = node("div", "family-video-categories");
   categories.setAttribute("role", "group");
-  categories.setAttribute("aria-label", "Filtrar por tipo de entrenamiento");
+  categories.setAttribute("aria-label", t("family.gallery.categoryAria"));
   let category = "todos";
   let page = 1;
   for (const choice of FAMILY_VIDEO_CATEGORIES) {
-    const button = action(choice.label, "family-video-category", () => {
+    const button = action(t(choice.labelKey), "family-video-category", () => {
       category = choice.id;
       page = 1;
       syncCategories();
@@ -74,14 +75,14 @@ export function renderFamilyVideoGallery(body, records, { onPlay, onAdvanced } =
   const cards = node("div", "family-video-grid");
   root.append(cards);
   const pagination = node("nav", "family-video-pagination");
-  pagination.setAttribute("aria-label", "Páginas de la galería");
-  const prev = action("Anterior", "family-video-page-btn", () => {
+  pagination.setAttribute("aria-label", t("family.gallery.paginationAria"));
+  const prev = action(t("family.gallery.prev"), "family-video-page-btn", () => {
     page = Math.max(1, page - 1);
     draw();
     summary.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   const position = node("span", "family-video-position");
-  const next = action("Siguiente", "family-video-page-btn", () => {
+  const next = action(t("family.gallery.next"), "family-video-page-btn", () => {
     page += 1;
     draw();
     summary.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -89,7 +90,7 @@ export function renderFamilyVideoGallery(body, records, { onPlay, onAdvanced } =
   pagination.append(prev, position, next);
   root.append(pagination);
   root.append(node("p", "family-video-disclaimer",
-    "Las demostraciones son referencias del catálogo y requieren conexión. Si un vídeo falla, puedes reintentarlo. Adapta la actividad a tus capacidades y detente ante el dolor."
+    t("family.gallery.disclaimer")
   ));
 
   function syncCategories() {
@@ -106,9 +107,9 @@ export function renderFamilyVideoGallery(body, records, { onPlay, onAdvanced } =
     disposeProplayerPreviews(cards);
     cards.replaceChildren();
     summary.textContent = result.total
-      ? result.total.toLocaleString("es-ES") + " fichas con referencia de vídeo · elige una para verla"
-      : "No se encontraron vídeos con estos filtros. Prueba otro término.";
-    position.textContent = "Página " + result.page + " de " + result.pages;
+      ? t("family.gallery.count", { count: result.total.toLocaleString("es-ES") })
+      : t("family.gallery.emptySummary");
+    position.textContent = t("family.gallery.page", { page: result.page, pages: result.pages });
     prev.disabled = result.page <= 1;
     next.disabled = result.page >= result.pages;
     pagination.hidden = result.pages <= 1;
@@ -123,22 +124,22 @@ export function renderFamilyVideoGallery(body, records, { onPlay, onAdvanced } =
           openVideo: () => onPlay?.(record),
         }));
       } catch {
-        media.append(node("span", "family-video-fallback", "Vista previa no disponible"));
+        media.append(node("span", "family-video-fallback", t("family.gallery.previewUnavailable")));
       }
       const info = node("div", "family-video-details");
       info.append(
-        node("span", "family-video-type", record.tipo || "Ejercicio"),
-        node("h3", "", record.nombre || "Movimiento"),
-        node("p", "", record.grupo_muscular || "Entrenamiento general")
+        node("span", "family-video-type", record.tipo || t("family.gallery.exerciseFallback")),
+        node("h3", "", record.nombre || t("family.gallery.movementFallback")),
+        node("p", "", record.grupo_muscular || t("family.gallery.general"))
       );
-      const play = action("Ver vídeo", "family-video-watch", () => onPlay?.(record));
-      play.setAttribute("aria-label", "Ver vídeo de " + (record.nombre || "ejercicio"));
+      const play = action(t("family.gallery.watch"), "family-video-watch", () => onPlay?.(record));
+      play.setAttribute("aria-label", t("family.gallery.watchAria", { name: record.nombre || t("family.gallery.exerciseFallback") }));
       info.append(play);
       card.append(media, info);
       cards.append(card);
     }
     if (!result.entries.length) {
-      cards.append(node("p", "family-video-empty", "No hay demostraciones para esta búsqueda."));
+      cards.append(node("p", "family-video-empty", t("family.gallery.noMatches")));
     }
   }
 
@@ -149,6 +150,5 @@ export function renderFamilyVideoGallery(body, records, { onPlay, onAdvanced } =
   syncCategories();
   body.replaceChildren(root);
   draw();
-  search.focus({ preventScroll: true });
   return root;
 }
