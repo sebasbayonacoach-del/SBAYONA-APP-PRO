@@ -8,6 +8,7 @@ import { linkedClients, saveCloudRoutine, assignCloudRoutine } from "../sync/coa
 import { accountRole } from "../sync/supabase.js";
 import { renderTrainingymAudit } from "./trainingym-audit.js";
 import { makeProplayerPreview, disposeProplayerPreviews } from "./proplayer-preview.js";
+import { renderFamilyVideoGallery } from "./family-gallery.js";
 import { INSTRUCTOR_CHOICES, EMPTY_INSTRUCTOR_MANIFEST, instructorLabel, resolveInstructorVideo, instructorCoverage } from "../instructors.js";
 
 const CATALOG_URL = "./trainingym/catalog.json";
@@ -341,6 +342,17 @@ function exportSelection(rows) {
 }
 
 function renderLibrary(body, data, manifest = EMPTY_INSTRUCTOR_MANIFEST) {
+  const isCoach = document.body.dataset.entryRole === "coach" && accountRole() === "coach";
+  if (!isCoach) {
+    return renderFamilyVideoGallery(body, data, {
+      onPlay: record => playVideo(record),
+      onAdvanced: () => renderTechnicalLibrary(body, data, manifest),
+    });
+  }
+  return renderTechnicalLibrary(body, data, manifest);
+}
+
+function renderTechnicalLibrary(body, data, manifest = EMPTY_INSTRUCTOR_MANIFEST) {
   const root = el("div", "proplayer-library");
   const isCoach = document.body.dataset.oneContext === "coach" && accountRole() === "coach";
   const selected = new Map();
@@ -359,14 +371,14 @@ function renderLibrary(body, data, manifest = EMPTY_INSTRUCTOR_MANIFEST) {
   );
 
   const heroActions = el("div", "proplayer-actions");
-  const back = elT("button", "btn", document.body.dataset.oneContext === "coach" ? "VOLVER A COACH" : "VOLVER A ENTRENAR");
+  const back = elT("button", "btn", isCoach ? "VOLVER A COACH" : "VOLVER A GALERÍA");
   back.type = "button";
-  back.addEventListener("click", () => openSection(backTarget()));
+  back.addEventListener("click", () => isCoach ? openSection(backTarget()) : renderLibrary(body, data, manifest));
   const refresh = elT("button", "btn secondary", "RECARGAR CATÁLOGO");
   refresh.type = "button";
   refresh.addEventListener("click", () => {
     loadCatalog(true)
-      .then((next) => renderLibrary(body, next, manifest))
+      .then((next) => renderTechnicalLibrary(body, next, manifest))
       .catch((error) => renderLoadError(body, error));
   });
   heroActions.append(back, refresh);

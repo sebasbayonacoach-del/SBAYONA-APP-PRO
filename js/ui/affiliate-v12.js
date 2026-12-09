@@ -178,6 +178,20 @@ function homeV12(body){
   hero.append(visual,overlay);
   body.append(hero);
 
+  // Acceso directo para personas que quieren ver una demostración sin navegar
+  // por herramientas técnicas de Coach Studio.
+  const family = el("section", "affiliate-family-gallery-cta");
+  family.append(
+    elT("strong", "", t("family.cta.title")),
+    elT("p", "", t("family.cta.copy"))
+  );
+  const familyButton = elT("button", "affiliate-family-gallery-button", t("family.cta.open"));
+  familyButton.id = "family-gallery-open";
+  familyButton.type = "button";
+  familyButton.addEventListener("click", () => openSection("library"));
+  family.append(familyButton);
+  body.append(family);
+
   const guideAndStats=el("div","affiliate-guide-grid-v12");
   guideAndStats.append(guideCard(workout,pending,today),statsStrip());
   body.append(guideAndStats);
