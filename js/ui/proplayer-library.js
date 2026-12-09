@@ -354,7 +354,7 @@ function renderLibrary(body, data, manifest = EMPTY_INSTRUCTOR_MANIFEST) {
 
 function renderTechnicalLibrary(body, data, manifest = EMPTY_INSTRUCTOR_MANIFEST) {
   const root = el("div", "proplayer-library");
-  const isCoach = document.body.dataset.entryRole === "coach" && accountRole() === "coach";
+  const isCoach = document.body.dataset.oneContext === "coach" && accountRole() === "coach";
   const selected = new Map();
   let buildButton = null;
 
