@@ -60,7 +60,7 @@ const gallery = file("js/ui/family-gallery.js");
 assert.match(library, /import \{ renderFamilyVideoGallery \} from "\.\/family-gallery\.js"/);
 assert.match(library, /onPlay: record => playVideo\(record\)/);
 assert.match(affiliate, /family-gallery-open/);
-assert.match(training, /VER GALERÍA DE VÍDEOS/);
+assert.match(training, /family\\.training\\.open/);
 assert.match(gallery, /aria-label/);
 assert.match(gallery, /disposeProplayerPreviews/);
 assert.match(gallery, /onAdvanced\?\.\(\)/);
