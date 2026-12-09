@@ -182,10 +182,10 @@ function homeV12(body){
   // por herramientas técnicas de Coach Studio.
   const family = el("section", "affiliate-family-gallery-cta");
   family.append(
-    elT("strong", "", "Tu galería de ejercicios en vídeo"),
-    elT("p", "", "Explora movimientos para casa, movilidad y fuerza. Busca por nombre y abre cada vídeo cuando lo necesites.")
+    elT("strong", "", t("family.cta.title")),
+    elT("p", "", t("family.cta.copy"))
   );
-  const familyButton = elT("button", "affiliate-family-gallery-button", "EXPLORAR VÍDEOS");
+  const familyButton = elT("button", "affiliate-family-gallery-button", t("family.cta.open"));
   familyButton.id = "family-gallery-open";
   familyButton.type = "button";
   familyButton.addEventListener("click", () => openSection("library"));
