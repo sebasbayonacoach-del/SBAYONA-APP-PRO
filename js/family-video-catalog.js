@@ -4,12 +4,12 @@
 const TRUSTED_VIDEO_HOST = "acajakbiebfp9udy.public.blob.vercel-storage.com";
 
 export const FAMILY_VIDEO_CATEGORIES = Object.freeze([
-  { id: "todos", label: "Todos" },
-  { id: "casa", label: "Sin máquinas" },
-  { id: "movilidad", label: "Movilidad" },
-  { id: "suave", label: "Suaves" },
-  { id: "fuerza", label: "Fuerza" },
-  { id: "cardio", label: "Cardio" },
+  { id: "todos", labelKey: "family.category.todos" },
+  { id: "casa", labelKey: "family.category.casa" },
+  { id: "movilidad", labelKey: "family.category.movilidad" },
+  { id: "suave", labelKey: "family.category.suave" },
+  { id: "fuerza", labelKey: "family.category.fuerza" },
+  { id: "cardio", labelKey: "family.category.cardio" },
 ]);
 
 export function isFamilyVideoReference(record) {
