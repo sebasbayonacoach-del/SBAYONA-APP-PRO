@@ -147,9 +147,9 @@ function proplayerGateway() {
   const copy = el("div", "proplayer-gateway-copy");
   copy.append(
     elT("span", "proplayer-kicker", "BAYONA / PROPLAYER"),
-    elT("h3", "", personal ? "Galería de vídeos de ejercicios" : "Biblioteca técnica · 3.141 ejercicios"),
+    elT("h3", "", personal ? t("family.training.title") : "Biblioteca técnica · 3.141 ejercicios"),
     elT("p", "", personal
-      ? "Encuentra demostraciones para entrenar en casa, moverte y aprender a tu ritmo. Los vídeos requieren conexión."
+      ? t("family.training.copy")
       : "Fuerza, movilidad y cardio. El catálogo registra 2.255 fichas con referencia a vídeo y 1.607 nombres de archivo distintos; la disponibilidad depende del origen.")
   );
   const stats = el("div", "proplayer-gateway-stats");
@@ -158,7 +158,7 @@ function proplayerGateway() {
     item.append(elT("strong", "", value), elT("small", "", label));
     stats.append(item);
   });
-  const open = elT("button", "btn btn-primary", personal ? "VER GALERÍA DE VÍDEOS" : "ABRIR PROPLAYER");
+  const open = elT("button", "btn btn-primary", personal ? t("family.training.open") : "ABRIR PROPLAYER");
   open.type = "button";
   open.addEventListener("click", () => openSection("library"));
   card.append(copy, stats, open);
