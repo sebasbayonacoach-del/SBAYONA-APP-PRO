@@ -193,6 +193,10 @@ function home(body){
   hero.append(actions);
   body.append(hero);
 
+  // Esta es la pantalla inicial REAL de Atleta (no affiliate-v12):
+  // la familia debe poder abrir sus videos sin navegar por Coach Studio.
+  body.append(route('library', t('family.cta.title'), t('family.cta.copy'), 'training'));
+
   body.append(el('div','fit-now-question',`<span>${esc(t('now.ui.question'))}</span><small>${esc(t('now.ui.questionHint'))}</small>`));
   const needs=el('section','fit-now-needs');
   needs.append(

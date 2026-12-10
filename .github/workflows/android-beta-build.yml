@@ -1,0 +1,87 @@
+name: android-beta-build
+
+on:
+  push:
+    branches:
+      - chore/app7-google-play-beta-20261210
+  pull_request:
+    paths:
+      - 'mobile/**'
+      - 'js/**'
+      - 'css/**'
+      - 'media/**'
+      - 'trainingym/**'
+      - 'index.html'
+      - '.github/workflows/android-beta-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-beta-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-beta:
+    name: Debug APK + unsigned Play AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout app source
+        uses: actions/checkout@v4
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Android SDK 36
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - name: Gradle build cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Test JavaScript
+        run: node tests/family-video-gallery-eval.mjs
+      - name: Package actual BAYONA website for Capacitor
+        run: node mobile/pack-web.mjs
+      - name: Install pinned mobile packages
+        working-directory: mobile
+        run: npm ci --no-audit --no-fund
+      - name: Sync Android WebView assets
+        working-directory: mobile
+        run: npx cap sync android
+      - name: Check release SDK and package
+        run: |
+          grep -Eq 'targetSdkVersion = 36' mobile/android/variables.gradle
+          grep -q 'applicationId "app.bayona.fit"' mobile/android/app/build.gradle
+          test ! -f mobile/android/keystore.properties
+      - name: Compile test APK and unsigned Play bundle
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug bundleRelease
+      - name: Validate artifacts and hashes
+        run: |
+          test -s mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          find mobile/android/app/build/outputs/bundle/release -maxdepth 1 -name '*.aab' -size +0c -print -quit | grep -q .
+          mkdir -p mobile/dist
+          cp mobile/android/app/build/outputs/apk/debug/app-debug.apk mobile/dist/BAYONA-APP7-TEST-DEBUG.apk
+          cp mobile/android/app/build/outputs/bundle/release/*.aab mobile/dist/BAYONA-APP7-UNSIGNED.aab
+          (cd mobile/dist && sha256sum *.apk *.aab > SHA256SUMS.txt)
+          cat mobile/dist/SHA256SUMS.txt
+          echo "Test APK only. The AAB is UNSIGNED and cannot be uploaded to Google Play." >> "$GITHUB_STEP_SUMMARY"
+      - name: Share unsigned beta artifacts (7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: BAYONA-APP7-android-beta-unsigned
+          path: mobile/dist/*
+          if-no-files-found: error
+          retention-days: 7

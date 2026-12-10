@@ -1,0 +1,53 @@
+/* BAYONA APP 7.0 — galería legible y táctil para atletas y familias. */
+.family-video-gallery { width:100%; max-width:1100px; margin:0 auto; padding:0 0 28px; color:inherit; }
+.family-video-hero { display:grid; gap:12px; padding:clamp(20px,4vw,36px); border-radius:20px; background:#0b0b0d; color:#fff; }
+.family-video-eyebrow { font-size:12px; font-weight:700; letter-spacing:.13em; color:#f4a261; }
+.family-video-hero h2 { margin:0; font-size:clamp(24px,4.2vw,40px); line-height:1.13; font-weight:800; letter-spacing:-.03em; }
+.family-video-hero p { margin:0; max-width:62ch; font-size:16px; line-height:1.6; color:#e7e7e7; }
+.family-video-hero-actions { display:flex; flex-wrap:wrap; gap:10px; padding-top:5px; }
+.family-video-outline { min-height:46px; padding:10px 18px; border:1px solid #f4a261; border-radius:12px; background:transparent; color:#fff; font:inherit; font-size:14px; cursor:pointer; }
+.family-video-outline:hover { background:#252019; }
+.family-video-toolbar { display:grid; gap:16px; margin:18px 0 10px; }
+.family-video-search-wrap { display:grid; gap:8px; }
+.family-video-label { font-size:16px; font-weight:750; }
+.family-video-search { display:block; width:100%; min-width:0; min-height:52px; padding:12px 16px; box-sizing:border-box; border:1px solid #a1a1aa; border-radius:12px; background:transparent; color:inherit; font:inherit; font-size:16px; }
+.family-video-search::placeholder { opacity:.75; }
+.family-video-categories { display:flex; flex-wrap:wrap; gap:9px; }
+.family-video-category { min-height:45px; padding:10px 15px; border:1px solid #9997; border-radius:25px; background:transparent; color:inherit; font:inherit; font-size:14px; font-weight:650; cursor:pointer; }
+.family-video-category.selected { border-color:#f4a261; background:#f4a261; color:#121212; }
+.family-video-summary { margin:15px 0; font-size:15px; font-weight:600; }
+.family-video-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+.family-video-card { min-width:0; overflow:hidden; border:1px solid #9995; border-radius:15px; background:rgba(127,127,127,.055); }
+.family-video-media { position:relative; min-height:150px; aspect-ratio:16/9; overflow:hidden; background:#111; }
+.family-video-media .proplayer-teaser { position:absolute; inset:0; }
+.family-video-fallback { display:grid; place-items:center; height:100%; color:#ddd; font-size:14px; }
+.family-video-details { display:grid; align-content:start; gap:9px; padding:16px; }
+.family-video-type { font-size:11px; font-weight:750; text-transform:uppercase; letter-spacing:.12em; color:#b4691d; }
+.family-video-details h3 { margin:0; font-size:20px; line-height:1.3; font-weight:700; overflow-wrap:anywhere; }
+.family-video-details p { margin:0; font-size:15px; line-height:1.4; opacity:.85; }
+.family-video-watch { justify-self:stretch; min-height:48px; margin-top:5px; padding:10px 16px; border:0; border-radius:10px; background:#f4a261; color:#141414; font:inherit; font-size:16px; font-weight:800; cursor:pointer; }
+.family-video-watch:hover { background:#ffbe80; }
+.family-video-empty { padding:25px 15px; font-size:16px; }
+.family-video-pagination { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin:20px 0; }
+.family-video-page-btn { min-height:46px; padding:10px 16px; border:1px solid #9997; border-radius:11px; background:transparent; color:inherit; font:inherit; font-weight:700; cursor:pointer; }
+.family-video-page-btn:disabled { opacity:.35; cursor:not-allowed; }
+.family-video-position { font-size:14px; font-weight:600; }
+.family-video-disclaimer { margin:15px 0; padding:15px; border-left:3px solid #f4a261; font-size:14px; line-height:1.6; opacity:.92; }
+.family-video-gallery button:focus-visible, .family-video-search:focus-visible { outline:3px solid #f4a261; outline-offset:3px; }
+@media (max-width:720px) {
+  .family-video-hero { border-radius:15px; padding:20px; }
+  .family-video-grid { grid-template-columns:minmax(0,1fr); gap:13px; }
+  .family-video-categories { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x proximity; }
+  .family-video-category { flex-shrink:0; scroll-snap-align:start; }
+  .family-video-media { min-height:180px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .family-video-gallery * { scroll-behavior:auto !important; }
+}
+
+/* Entrada desde la pantalla personal, antes del resto de contenidos. */
+.affiliate-family-gallery-cta { display:grid; gap:9px; margin:18px 0; padding:20px; border:1px solid #9996; border-radius:16px; background:rgba(127,127,127,.075); }
+.affiliate-family-gallery-cta strong { font-size:clamp(18px,3vw,23px); line-height:1.28; }
+.affiliate-family-gallery-cta p { margin:0; max-width:64ch; font-size:15px; line-height:1.55; }
+.affiliate-family-gallery-button { justify-self:start; min-height:48px; padding:12px 20px; border:0; border-radius:11px; background:#f4a261; color:#111; font:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+.affiliate-family-gallery-button:focus-visible { outline:3px solid #f4a261; outline-offset:3px; }

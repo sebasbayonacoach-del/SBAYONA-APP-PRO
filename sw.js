@@ -4,10 +4,12 @@
 // Con esto la app abre sin red y el registro de series funciona offline
 // (los datos viven en el dispositivo y se sincronizan después).
 // ============================================================
-const CACHE = "bayona-shell-v55";
+const CACHE = "bayona-shell-v57";
 const SHELL = [
   "./media/app-now-20261015.webp",
+  "./media/instructor-demos.json", "./js/instructors.js",
   "./js/data/proplayer-catalog-audit.js",
+  "./js/family-video-catalog.js", "./js/ui/family-gallery.js", "./css/family-video-gallery.css",
   "./js/backup.js", "./js/progreso.js", "./js/shoot.js",
   "./css/pro.css", "./css/proplayer-video-preview.css", "./css/coach-elite.css", "./css/coach-visual-360.css",
   "./css/luxe.css", "./css/reminders.css",
