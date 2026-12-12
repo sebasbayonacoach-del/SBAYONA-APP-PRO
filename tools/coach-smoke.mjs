@@ -166,7 +166,7 @@ console.log("\n🤖 COACH · PRUEBA DE EXTREMO A EXTREMO\n");
 let app;
 {
   const PORT = await freePort();
-  app = startApp(PORT, {});
+  app = startApp(PORT, { BAYONA_COACH_API_KEY: "clave-no-utilizar", BAYONA_COACH_CLOUD_ENABLED: "false" });
   await waitReady(PORT, app);
   ok(true, "el servidor arranca sin errores y monta /api/coach");
 
@@ -176,8 +176,8 @@ let app;
     "sigue sirviendo la app con la hoja del coach");
 
   const health = await (await fetch(`http://127.0.0.1:${PORT}/api/coach`)).json();
-  ok(health.ok === false && /OPENAI_API_KEY/.test(health.motivo || ""),
-    "health explica que falta la clave en vez de fingir que hay IA", JSON.stringify(health));
+  ok(health.ok === false && health.freeMode === true && /OPENAI_API_KEY/.test(health.motivo || ""),
+    "health mantiene modo gratuito incluso si existe una clave", JSON.stringify(health));
 
   // conversación normal sin modelo: no rompe, avisa
   const normal = await call(PORT, { message: "¿Qué entreno hoy?", context: CTX });
@@ -219,6 +219,7 @@ let app;
   app = startApp(PORT, {
     BAYONA_COACH_UPSTREAM: `http://127.0.0.1:${UP_PORT}/v1/chat/completions`,
     BAYONA_COACH_API_KEY: "clave-de-prueba",
+    BAYONA_COACH_CLOUD_ENABLED: "true",
   });
   await waitReady(PORT, app);
 
