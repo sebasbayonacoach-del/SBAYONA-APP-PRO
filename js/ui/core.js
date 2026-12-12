@@ -81,7 +81,11 @@ BUILDERS.core = (body) => {
   orb.setAttribute("aria-label", t("coach.orbTitle"));
   orb.onclick = async () => {
     orb.classList.add("busy");
-    chat.cloud = await probeCloud();
+    if (chat.cloud) {
+      chat.cloud = false;
+    } else if (window.confirm(t("coach.cloudConsent"))) {
+      chat.cloud = await probeCloud();
+    }
     chat.probed = true;
     paintEngine();
     orb.classList.remove("busy");
@@ -91,6 +95,14 @@ BUILDERS.core = (body) => {
 
   const aviso = el("div", "coach-note", t("coach.note"));
   body.appendChild(aviso);
+  // Servicio externo voluntario: nunca se adjuntan mensajes ni datos del atleta.
+  const external = el("a", "btn btn-block", t("coach.openChatGPT"));
+  external.href = "https://chatgpt.com/";
+  external.target = "_blank";
+  external.rel = "noopener noreferrer";
+  external.referrerPolicy = "no-referrer";
+  body.appendChild(external);
+  body.appendChild(elT("div", "media-caption", t("coach.externalNote")));
 
   /* ---------- personalidad ---------- */
   body.appendChild(el("div", "sec-label", t("coach.personality")));
@@ -261,10 +273,7 @@ BUILDERS.core = (body) => {
   paintQuick();
   paintEngine();
 
-  /* primer sondeo: una sola vez, sin bloquear la conversación */
-  if (!chat.probed) {
-    probeCloud().then((ok) => { chat.cloud = ok; chat.probed = true; paintEngine(); });
-  }
+  // El modo gratuito es el predeterminado. No conectar con la nube sin una acción explícita.
 
   /* ============================================================
      ENVÍO
