@@ -39,6 +39,8 @@ import { protegerDialogo } from "../js/seguridad-guion.js";
 
 const OPENAI_URL = process.env.BAYONA_COACH_UPSTREAM || "https://api.openai.com/v1/chat/completions";
 const API_KEY = process.env.BAYONA_COACH_API_KEY || process.env.OPENAI_API_KEY;
+// FREE FIRST: una clave existente no activa consumo público por accidente.
+const CLOUD_ENABLED = process.env.BAYONA_COACH_CLOUD_ENABLED === "true" && Boolean(API_KEY);
 const MODEL = process.env.BAYONA_COACH_MODEL || "gpt-4o-mini";
 const MAX_HISTORY = 6;
 const BODY_LIMIT = 24 * 1024;
@@ -108,11 +110,12 @@ export default async function handler(req, res) {
 
   // health: la app lo llama para saber si la IA está montada
   if (req.method === "GET") {
-    const ready = Boolean(API_KEY);
+    const ready = CLOUD_ENABLED;
     return json(res, 200, {
       ok: ready,
       model: ready ? MODEL : null,
-      motivo: ready ? null : "falta OPENAI_API_KEY en el servidor",
+      motivo: ready ? null : "modo gratuito local; nube desactivada (BAYONA_COACH_CLOUD_ENABLED + OPENAI_API_KEY)",
+      freeMode: !ready,
     });
   }
   if (req.method !== "POST") return json(res, 405, { ok: false, error: "método no permitido" });
@@ -134,8 +137,8 @@ export default async function handler(req, res) {
     return sseEnd(res);
   }
 
-  if (!API_KEY) {
-    return json(res, 503, { ok: false, error: "coach sin configurar", fallback: "local" });
+  if (!CLOUD_ENABLED) {
+    return json(res, 503, { ok: false, error: "coach en modo gratuito local", fallback: "local" });
   }
 
   const ip = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket?.remoteAddress || "?";
@@ -264,7 +267,7 @@ if (esFichero) {
     return json(res, 404, { ok: false, error: "no encontrado" });
   });
   srv.listen(port, () => {
-    const listo = API_KEY ? `IA lista (${MODEL})` : "sin OPENAI_API_KEY → la app usará su motor local";
+    const listo = CLOUD_ENABLED ? `IA lista (${MODEL})` : "sin OPENAI_API_KEY → la app usará su motor local";
     console.log(`\n  CORE → coach proxy en http://localhost:${port}/coach`);
     console.log(`  ${listo}\n`);
   });
