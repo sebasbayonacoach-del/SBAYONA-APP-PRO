@@ -17,6 +17,7 @@ import {
   haptic, playTone, enterHome, BUILDERS,
 } from "./shared.js";
 import { confirmEarlyFinish } from "./cinematics.js";
+import { createRestClock } from "../rest-clock.js";
 
 const EXACT_POSE = { squat: 1, bench: 1, ohp: 1, pullup: 1, row: 1, lunge: 1, curl: 1, plank: 1 };
 const AVATAR_ACTION = {
@@ -455,33 +456,46 @@ function startRest(sec) {
   const restingSessionId = UI.session.id;
   if (UI.restTimer) { clearInterval(UI.restTimer.t); UI.restTimer = null; }
   const body = openDrawer("DESCANSO", "RECUPERACIÓN ENTRE SERIES");
-  let left = sec, paused = false;
+  const clock = createRestClock(sec);
   const wrap = el("div", "breath-wrap");
-  wrap.innerHTML = `<div class="breath-circle big" id="rest-circle">${left} s</div><div class="mono" style="color:var(--mute);font-size:11px">RECUPERA EL ALIENTO. LA SIGUIENTE SERIE TE ESPERA.</div>`;
+  wrap.innerHTML = `<div class="breath-circle big" id="rest-circle" role="timer" aria-label="Tiempo de descanso restante">${clock.seconds()} s</div><div class="mono" style="color:var(--mute);font-size:11px">RECUPERA EL ALIENTO. LA SIGUIENTE SERIE TE ESPERA.</div>`;
   body.appendChild(wrap);
   const next = UI.session.exercises[UI.session.exIdx];
   if (next) body.append(el("p", "fit-rest-next", `Después: ${esc(EXERCISES[next.ex].name)} · serie ${UI.session.setIdx + 1}/${next.sets}`));
   UI.W?.avatar.setAction("idle");
+  const adjust = el("div", "card-row");
+  const less = el("button", "btn grow", "−15 s");
+  const more = el("button", "btn grow", "+30 s");
+  less.setAttribute("aria-label", "Quitar quince segundos de descanso");
+  more.setAttribute("aria-label", "Añadir treinta segundos de descanso");
+  adjust.append(less, more);
+  body.appendChild(adjust);
   const row = el("div", "card-row");
   const bPause = el("button", "btn grow", "PAUSA");
   bPause.id = "rest-pause";
+  bPause.setAttribute("aria-pressed", "false");
   const bSkip = el("button", "btn grow", "SALTAR DESCANSO");
   bSkip.id = "rest-skip";
   row.append(bPause, bSkip);
   body.appendChild(row);
   const tick = () => {
-    if (!UI.session || UI.session.id !== restingSessionId || $("#drawer").dataset.section !== "training") { endRest(); return; }
-    left--;
+    if (!UI.session || UI.session.id !== restingSessionId || $("#drawer").dataset.section !== "training" || !wrap.isConnected) { endRest(); return; }
+    const left = clock.seconds();
     const c = $("#rest-circle");
-    if (c) { c.textContent = `${left} s`; if (left <= 5) c.style.color = "var(--orange)"; }
+    if (c) { c.textContent = `${left} s`; c.style.color = left <= 5 ? "var(--orange)" : ""; }
     if (left <= 0) { endRest(); renderSession(); }
   };
-  UI.restTimer = { t: setInterval(tick, 1000) };
+  UI.restTimer = { t: setInterval(tick, 250) };
   bPause.onclick = () => {
-    paused = !paused;
-    if (paused) { clearInterval(UI.restTimer.t); bPause.textContent = "CONTINUAR"; }
-    else { UI.restTimer.t = setInterval(tick, 1000); bPause.textContent = "PAUSA"; }
+    if (clock.isPaused()) clock.resume();
+    else clock.pause();
+    const paused = clock.isPaused();
+    bPause.textContent = paused ? "CONTINUAR" : "PAUSA";
+    bPause.setAttribute("aria-pressed", String(paused));
+    tick();
   };
+  less.onclick = () => { clock.add(-15); tick(); };
+  more.onclick = () => { clock.add(30); tick(); };
   bSkip.onclick = () => { endRest(); renderSession(); };
 }
 function endRest() {
