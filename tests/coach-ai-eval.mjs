@@ -272,6 +272,16 @@ console.log("\n— repliegue local —");
   assert(out.length > 40, "produce una respuesta real a partir de los registros");
   assert(/20 minutos/i.test(out), "usa el dato concreto que le damos (20 minutos)");
   assert(herramientas >= 1, "ofrece la adaptación real (sesión corta), no solo texto");
+  for (const msg of [
+    "Me duele la rodilla y tengo 20 minutos",
+    "Tengo fatiga máxima y quiero entrenar 30 minutos",
+    "Me arden los talones y tengo 20 minutos",
+  ]) {
+    let offered = 0;
+    const response = await C.runLocal(msg, { speed: 0, onTool: () => offered++ });
+    assert(offered === 0, "síntoma o agotamiento: no ofrece sesión: " + msg);
+    assert(response.length > 40, "mantiene una respuesta útil");
+  }
 }
 
 /* ============================================================
