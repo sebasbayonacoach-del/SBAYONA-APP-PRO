@@ -60,7 +60,19 @@ export function intencionAsignacion(text, catalogo) {
   return { workoutId, dia, nota: m ? m[1].trim() : "" };
 }
 
+// Si el atleta comunica dolor o agotamiento intenso, no ofrecer un inicio
+// automático de entrenamiento aunque también indique minutos disponibles.
+export function localTrainingHold(text) {
+  const msg = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (/\b(dolor|me duele|me arde|ardor|hormigueo|entumecimiento|mareo|me mareo|temblor|tiemblo|inestabilidad|lesion|molestia|me molesta)\b/.test(msg)) return "symptom";
+  if (/\b(agotad[oa]|exhaust[oa]|fatiga maxima|fatiga intensa|fatiga (?:de )?10\s*\/\s*10|no puedo mas|cansancio extremo)\b/.test(msg)) return "fatigue";
+  return null;
+}
+
 export function coreReply(text, ctx) {
+  const hold = localTrainingHold(text);
+  if (hold === "symptom") return "Antes de entrenar, aclara qué síntoma notas, dónde y desde cuándo. No fuerces el movimiento que lo provoca. Si es intenso, persiste o empeora, busca valoración profesional. No te propongo una sesión hasta aclararlo.";
+  if (hold === "fatigue") return "Has indicado agotamiento intenso. Termina la sesión o descansa; hoy no hace falta añadir más carga. Si la fatiga es inusual o persiste en reposo, consulta a un profesional.";
   const t = (text || "").toLowerCase();
   const { readiness, streak, water, sleep, todayWorkout, trained, level, mins, missionNote } = ctx;
   const readyTxt = readiness == null
@@ -89,7 +101,7 @@ export function coreReply(text, ctx) {
       return `No tengo registros tuyos de hoy para confirmar tu estado. Si te sientes cansado, baja el objetivo: ${todayWorkout ? "empieza con el calentamiento y decide tras la primera serie" : "movilidad suave y respiración"}. Entrenar mal no suma; descansar bien sí.`;
     return readiness < 55
       ? `Tu preparación estimada es del ${readiness}% y encaja con lo que sientes. ${missionNote || "El plan de hoy ya viene ajustado a la baja."} Recuperar bien también es progreso.`
-      : `Tus datos van bien: ${readyTxt}${sleep != null ? `, ${sleep} h de sueño registradas` : ""}. A veces el cuerpo miente por pereza: empieza con 5 minutos de calentamiento y decide después.`;
+      : `Tus datos van bien: ${readyTxt}${sleep != null ? `, ${sleep} h de sueño registradas` : ""}. Si solo es cansancio leve y no tienes otros síntomas, prueba un calentamiento suave. Si empeoras, detente.`;
   }
 
   if (T.time.test(t)) {
