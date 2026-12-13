@@ -64,7 +64,7 @@ export function intencionAsignacion(text, catalogo) {
 // automático de entrenamiento aunque también indique minutos disponibles.
 export function localTrainingHold(text) {
   const msg = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  if (/\b(dolor|me duele|me arde|ardor|hormigueo|entumecimiento|mareo|me mareo|temblor|tiemblo|inestabilidad|lesion|molestia|me molesta)\b/.test(msg)) return "symptom";
+  if (/\b(dolor|me duelen?|me arden?|ardor|hormigueo|entumecimiento|mareo|me mareo|temblores?|tiemblo|me tiemblan?|inestabilidad|lesion|molestia|me molesta)\b/.test(msg)) return "symptom";
   if (/\b(agotad[oa]|exhaust[oa]|fatiga maxima|fatiga intensa|fatiga (?:de )?10\s*\/\s*10|no puedo mas|cansancio extremo)\b/.test(msg)) return "fatigue";
   return null;
 }
