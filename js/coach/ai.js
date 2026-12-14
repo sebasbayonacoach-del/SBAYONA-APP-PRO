@@ -12,7 +12,7 @@
 import { S, todayKey } from "../state.js";
 import { t } from "../i18n.js";
 import { WORKOUTS } from "../data.js";
-import { coreReply, intencionAsignacion } from "./replies.js";
+import { coreReply, intencionAsignacion, localTrainingHold } from "./replies.js";
 import { shortSession, todaysSession } from "../engine.js";
 import * as core from "./ai-core.js";
 
@@ -169,9 +169,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  */
 export async function runLocal(text, { onDelta, onTool, onDone, speed = 16 } = {}) {
   const mins = minutesIn(text);
+  const hold = localTrainingHold(text);
   // intención de ASIGNAR RUTINA: se detecta antes de responder para que
   // el texto y la tarjeta hablen de lo mismo.
-  const asignacionPropuesta = intencionAsignacion(text, WORKOUTS);
+  const asignacionPropuesta = hold ? null : intencionAsignacion(text, WORKOUTS);
   const full = coreReply(text, localCtx(mins, { asignacionPropuesta }));
 
   for (const chunk of full.split(/(\s+)/)) {
@@ -187,7 +188,7 @@ export async function runLocal(text, { onDelta, onTool, onDone, speed = 16 } = {
       args: asignacionPropuesta,
     });
   }
-  if (Number.isFinite(mins) && mins >= 10 && mins <= 45) {
+  if (!hold && Number.isFinite(mins) && mins >= 10 && mins <= 45) {
     const s = shortSession(mins);
     onTool?.({
       name: "open_short_session",
@@ -196,7 +197,7 @@ export async function runLocal(text, { onDelta, onTool, onDone, speed = 16 } = {
     });
   }
   const auto = todaysSession();
-  if (auto?.applied) {
+  if (!hold && auto?.applied) {
     onTool?.({ name: "view_adjusted_session", label: t("coach.toolViewMission"), args: { note: auto.note } });
   }
   onDone?.();

@@ -257,7 +257,10 @@ for (const [frase, esperado] of casos) {
   const a = intencionAsignacion(frase, WORKOUTS);
   assert(a && a.workoutId === esperado, `«${frase}» → ${esperado}`, a ? `salió ${a.workoutId}` : "no detectó intención");
 }
-assert(intencionAsignacion("asigname fuerza superior mañana", WORKOUTS).dia !== new Date().toISOString().slice(0, 10),
+const localTomorrow = new Date();
+localTomorrow.setDate(localTomorrow.getDate() + 1);
+const expectedTomorrow = [localTomorrow.getFullYear(), String(localTomorrow.getMonth() + 1).padStart(2, "0"), String(localTomorrow.getDate()).padStart(2, "0")].join("-");
+assert(intencionAsignacion("asigname fuerza superior mañana", WORKOUTS).dia === expectedTomorrow,
   "«mañana» se resuelve como mañana local (no UTC)");
 assert(intencionAsignacion("¿por qué hoy toca pierna?", WORKOUTS) === null,
   "preguntar NO asigna: solo escribir «asigname» propone");
