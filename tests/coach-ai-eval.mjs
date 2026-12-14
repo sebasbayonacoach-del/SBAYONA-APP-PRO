@@ -379,7 +379,9 @@ console.log("\n— el proxy no pierde herramientas al cerrar —");
   };
 
   const keyPrevio = process.env.OPENAI_API_KEY;
+  const cloudPrevio = process.env.BAYONA_COACH_CLOUD_ENABLED;
   process.env.OPENAI_API_KEY = "clave-de-prueba";
+  process.env.BAYONA_COACH_CLOUD_ENABLED = "true";
   // instancia fresca: el módulo lee la clave al cargarse
   const { default: fresh } = await import(`../api/coach.js?k=${Date.now()}`);
 
@@ -403,6 +405,8 @@ console.log("\n— el proxy no pierde herramientas al cerrar —");
   globalThis.fetch = real;
   if (keyPrevio === undefined) delete process.env.OPENAI_API_KEY;
   else process.env.OPENAI_API_KEY = keyPrevio;
+  if (cloudPrevio === undefined) delete process.env.BAYONA_COACH_CLOUD_ENABLED;
+  else process.env.BAYONA_COACH_CLOUD_ENABLED = cloudPrevio;
 
   const eventos = res.body.split("\n").filter(Boolean)
     .map((l) => l.slice(5).trim())

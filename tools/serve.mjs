@@ -101,7 +101,7 @@ const server = createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   // mismo criterio que los proxies: las dos variables valen
   const key = process.env.BAYONA_COACH_API_KEY || process.env.OPENAI_API_KEY;
-  const coach = key ? "coach con IA en /api/coach" : "coach local en /api/coach (sin clave: motor de reglas)";
+  const coach = process.env.BAYONA_COACH_CLOUD_ENABLED === "true" && key ? "coach con IA en /api/coach" : "coach gratuito local (nube desactivada)";
   const img = key ? "fotos de receta en /api/meal-image" : "fotos de receta: ilustraciones locales (sin clave)";
   console.log(`\n  ◈ BAYONA — TU VIDA ES EL JUEGO`);
   console.log(`  ► http://localhost:${PORT}`);
