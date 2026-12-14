@@ -7,17 +7,20 @@
 // ============================================================
 import { RANKS, ITEMS, WORKOUTS, MACRO, MEALS, EXERCISES, phaseOfWeek } from "./data.js";
 import { profileWeek, personalizeWorkout } from "./personalization.js";
-import { deleteCycle, readCycle } from "./cycle.js";
+import { readCycle } from "./cycle.js";
 import { resetConsents } from "./consents.js";
 import {
   setReward, prReward, workoutCompleteReward, mealReward, waterReward,
   stepsReward, mindReward, mobilityReward, healthMapReward, missionReward,
-  focusReward, activePauseReward,
+  focusReward, activePauseReward, areaMissionReward,
 } from "./rewards.js";
+import { lifeMissions } from "./game/missions.js";
 import { respaldar, guardarSeguro, recuperar } from "./backup.js";
+import { clearActiveUserData, scopedStorage } from "./sync/identity.js";
+import { normalizeLifeOS } from "./planner.js";
 
 const KEY = "bayona.save.v2";
-export const SCHEMA = 3;
+export const SCHEMA = 5;
 
 /**
  * Recompensa por nivel. Vive fuera del objeto S y en orden: se recorre
@@ -124,8 +127,40 @@ function freshToday() {
 
 function freshProfile() {
   return {
-    name: "", goal: "FUERZA", skin: 0, coach: "MENTOR", created: Date.now(),
-    onboarded: false, experience: null, availability: null, equipment: null,
+    name: "",
+    goal: "BIENESTAR Y ADHERENCIA",          // compatibilidad v2
+    goalPrimary: "BIENESTAR Y ADHERENCIA",
+    goals: ["BIENESTAR Y ADHERENCIA"],
+    customGoals: [],
+    skin: 0,
+    coach: "MENTOR",                         // tono del asistente legado
+    coachPersona: "sebastian",               // identidad visual/acompañamiento
+    created: Date.now(),
+    onboarded: false,
+    onboardingVersion: 0,
+    onboardingCompletedAt: null,
+    experience: null,
+    availability: null,                      // compatibilidad con planificador actual
+    equipment: null,                         // compatibilidad con planificador actual
+    trainingPlaces: [],
+    customPlaces: [],
+    equipmentItems: [],
+    healthContext: {
+      currentInjuries: "", currentPain: "", conditions: "", medications: "",
+      professionalRestrictions: "", allergiesIntolerances: "", pregnancyPostpartum: "none",
+    },
+    weeklyAvailability: { days: [], preferredWindows: [], difficultDays: [] },
+    preferredSessionRange: [],
+    sessionMinutes: 30,
+    birthDate: null,
+    ageBand: null,
+    developmentProfile: null,
+    physiologySex: "unspecified",
+    displayIdentity: null,
+    membershipPlan: "free",
+    healthScreening: null,
+    notificationPreferences: { morning:false, preTraining:false, evening:false, preTrainingAt:"", asked:false },
+    firstRunTour: { version: 0, completed:false, skipped:false, step:0 },
     heightCm: null, weightKg: null, age: null, face: null, skinHex: null,
     avatar3d: null, // descriptor { provider, avatarId, urlType, cacheKey, httpUrl, at }
   };
@@ -138,8 +173,9 @@ export const S = {
   init() {
     let raw = null;
     let motivo = null;
+    const store = scopedStorage();
     try {
-      raw = localStorage.getItem(KEY);
+      raw = store?.getItem(KEY) || null;
       const parsed = raw ? JSON.parse(raw) : null;
       // Un save puede PARSEAR sin ser una partida: "texto", 0, [], 7.
       // Eso no son datos de juego: se trata como corrupción (se conserva
@@ -152,14 +188,14 @@ export const S = {
     }
     if (motivo) {
       // corrupción: conserva copia para recuperación, no pierda en silencio
-      try { if (raw) localStorage.setItem("bayona.save.corrupt", raw); } catch { /* sin storage */ }
+      try { if (raw) store?.setItem("bayona.save.corrupt", raw); } catch { /* sin storage */ }
       this.storageFailed = true;
       emit("storage-error", { where: "load", recoverable: true });
     }
     // RED DE SEGURIDAD · si la partida principal no se puede leer,
     // se busca la última instantánea válida antes de empezar de cero.
     if (!this.data) {
-      const r = recuperar();
+      const r = recuperar(store);
       if (r) {
         this.data = r.data;
         this.recoveredFrom = r.de;
@@ -177,17 +213,71 @@ export const S = {
     const d = this.data;
     d.schema = d.schema || 2;
     d.profile = { ...freshProfile(), ...(d.profile || {}) };
+    // Profile v4: conservar saves antiguos, añadir estructuras nuevas sin borrar nada.
+    d.profile.goalPrimary = d.profile.goalPrimary || d.profile.goal || "BIENESTAR Y ADHERENCIA";
+    d.profile.goals = Array.isArray(d.profile.goals) && d.profile.goals.length
+      ? d.profile.goals
+      : [d.profile.goalPrimary];
+    d.profile.customGoals = Array.isArray(d.profile.customGoals) ? d.profile.customGoals : [];
+    d.profile.trainingPlaces = Array.isArray(d.profile.trainingPlaces) ? d.profile.trainingPlaces : [];
+    d.profile.customPlaces = Array.isArray(d.profile.customPlaces) ? d.profile.customPlaces : [];
+    d.profile.equipmentItems = Array.isArray(d.profile.equipmentItems) ? d.profile.equipmentItems : [];
+    d.profile.healthContext = {
+      currentInjuries:"", currentPain:"", conditions:"", medications:"",
+      professionalRestrictions:"", allergiesIntolerances:"", pregnancyPostpartum:"none",
+      ...(d.profile.healthContext && typeof d.profile.healthContext === "object" ? d.profile.healthContext : {}),
+    };
+    d.profile.weeklyAvailability = {
+      days: [],
+      preferredWindows: [],
+      difficultDays: [],
+      ...(d.profile.weeklyAvailability && typeof d.profile.weeklyAvailability === "object" ? d.profile.weeklyAvailability : {}),
+    };
+    d.profile.weeklyAvailability.days = Array.isArray(d.profile.weeklyAvailability.days) ? d.profile.weeklyAvailability.days : [];
+    d.profile.weeklyAvailability.preferredWindows = Array.isArray(d.profile.weeklyAvailability.preferredWindows) ? d.profile.weeklyAvailability.preferredWindows : [];
+    d.profile.weeklyAvailability.difficultDays = Array.isArray(d.profile.weeklyAvailability.difficultDays) ? d.profile.weeklyAvailability.difficultDays : [];
+    d.profile.preferredSessionRange = Array.isArray(d.profile.preferredSessionRange) ? d.profile.preferredSessionRange : [];
+    d.profile.membershipPlan = typeof d.profile.membershipPlan === "string" ? d.profile.membershipPlan : "free";
+    d.profile.coachPersona = typeof d.profile.coachPersona === "string" ? d.profile.coachPersona : "sebastian";
+    d.profile.notificationPreferences = {
+      morning:false, preTraining:false, evening:false, preTrainingAt:"", asked:false,
+      ...(d.profile.notificationPreferences && typeof d.profile.notificationPreferences === "object" ? d.profile.notificationPreferences : {}),
+    };
+    d.profile.firstRunTour = {
+      version:0, completed:false, skipped:false, step:0,
+      ...(d.profile.firstRunTour && typeof d.profile.firstRunTour === "object" ? d.profile.firstRunTour : {}),
+    };
+    const legacyGoal = {
+      FUERZA: "FUERZA Y POTENCIA",
+      HIPERTROFIA: "HIPERTROFIA MUSCULAR",
+      RESISTENCIA: "RESISTENCIA Y CONDICIÓN FÍSICA",
+      SALUD: "BIENESTAR Y ADHERENCIA",
+    }[d.profile.goal];
+    if (legacyGoal) {
+      d.profile.goal = legacyGoal;
+      if (!d.profile.goalPrimary || d.profile.goalPrimary === "FUERZA" || d.profile.goalPrimary === "HIPERTROFIA" || d.profile.goalPrimary === "RESISTENCIA" || d.profile.goalPrimary === "SALUD") {
+        d.profile.goalPrimary = legacyGoal;
+      }
+      d.profile.goals = [...new Set([d.profile.goalPrimary, ...d.profile.goals.map((g) => ({
+        FUERZA: "FUERZA Y POTENCIA",
+        HIPERTROFIA: "HIPERTROFIA MUSCULAR",
+        RESISTENCIA: "RESISTENCIA Y CONDICIÓN FÍSICA",
+        SALUD: "BIENESTAR Y ADHERENCIA",
+      }[g] || g))])];
+    }
     d.settings = { sound: true, motion: true, haptics: true, quality: "AUTO", ...(d.settings || {}) };
     d.today = { ...freshToday(), ...(d.today || {}) };
     d.voice = Array.isArray(d.voice) ? d.voice : [];
     d.history = Array.isArray(d.history) ? d.history : [];
     d.medidas = Array.isArray(d.medidas) ? d.medidas : [];
     d.asignaciones = Array.isArray(d.asignaciones) ? d.asignaciones : [];
+    d.customRoutines = Array.isArray(d.customRoutines) ? d.customRoutines : [];
     d.diary = Array.isArray(d.diary) ? d.diary : [];
     d.photos = Array.isArray(d.photos) ? d.photos : [];
     d.phygital = d.phygital || { redeemed: [], audit: [] };
     d.consents = d.consents || null; // espejo legado; la fuente vive en js/consents.js
     d.healthFlags = d.healthFlags || null;
+    d.life = normalizeLifeOS(d.life);
     d.plan = d.plan || { week: 1, sessionsDone: {}, custom: {} };
     d.plan.custom = d.plan.custom || {};
     d.activeSession = d.activeSession || null;
@@ -243,9 +333,11 @@ export const S = {
       voice: [],
       medidas: [],
       asignaciones: [],
+      customRoutines: [],
       phygital: { redeemed: [], audit: [] },
       consents: null,
       healthFlags: null,
+      life: normalizeLifeOS({}),
       activeSession: null,
     };
     if (!silent) this.save();
@@ -255,12 +347,13 @@ export const S = {
    *  Si localStorage está lleno, suelta lo prescindible ANTES de rendirse:
    *  perder un mes de entrenamiento por una nota de voz sería absurdo. */
   save() {
-    const r = guardarSeguro(this.data, undefined, KEY);
+    const store = scopedStorage();
+    const r = guardarSeguro(this.data, store, KEY);
     if (r.ok) {
       if (this.storageFailed) { this.storageFailed = false; }
       if (r.soltado.length) emit("storage-trimmed", { soltado: r.soltado });
       // red de seguridad: una foto más del estado, solo si ha cambiado
-      respaldar(this.data);
+      respaldar(this.data, store);
       return true;
     }
     this.storageFailed = true;
@@ -478,6 +571,8 @@ export const S = {
    * @returns {{xp:number, skill:string, text:string}|null} null si ya estaba reclamada
    */
   claimMission(id) {
+    // Solo la vía especializada puede conceder los bonos por área.
+    if (String(id).startsWith("area_")) return null;
     const t = this.data.today;
     t.missionKeys = t.missionKeys || [];
     if (t.missionKeys.includes(id)) return null;
@@ -486,6 +581,26 @@ export const S = {
     this.addXP(r.xp, r.skill, r.skillGain);
     this.save(); emit("today");
     return r;
+  },
+
+  /**
+   * Bono diario por área de vida: no se concede con solo abrir una pantalla.
+   * Recalcula el criterio, exige fecha local vigente y registra el ID ANTES
+   * del XP. Máximo una recompensa por área/día, incluida la autorregistrada.
+   */
+  claimAreaMission(area) {
+    const t = this.data.today;
+    if (t.date !== todayKey()) return null;
+    const mission = lifeMissions({ life: this.data.life, today: t, date: t.date })
+      .areas.find((a) => a.id === area);
+    if (!mission?.done || mission.claimed) return null;
+    const reward = areaMissionReward(area);
+    if (!reward.xp) return null;
+    t.missionKeys = t.missionKeys || [];
+    t.missionKeys.push(mission.missionId);
+    this.addXP(reward.xp, reward.skill, reward.skillGain);
+    this.save(); emit("today");
+    return { ...reward, source: mission.source, area: mission.id };
   },
 
   // ---------- TRABAJO / PRODUCTIVIDAD SALUDABLE ----------
@@ -576,6 +691,57 @@ export const S = {
     return cerrada;
   },
 
+  // ---------- RUTINAS PERSONALIZADAS PROPLAYER ----------
+  saveCustomRoutine(routine = {}) {
+    this.data.customRoutines = Array.isArray(this.data.customRoutines) ? this.data.customRoutines : [];
+    const rawExercises = Array.isArray(routine.exercises) ? routine.exercises : [];
+    if (!rawExercises.length || rawExercises.length > 12) return null;
+    const exercises = rawExercises.map((e, idx) => ({
+      ex: String(e.ex || ("pp_" + (idx + 1))),
+      sourceId: e.sourceId == null ? null : String(e.sourceId),
+      pos: Number.isFinite(Number(e.pos)) ? Number(e.pos) : null,
+      name: String(e.name || "EJERCICIO").slice(0, 140),
+      muscle: String(e.muscle || "FULL").slice(0, 80),
+      type: String(e.type || "Fuerza").slice(0, 40),
+      sets: Math.max(1, Math.min(8, Math.round(Number(e.sets) || 3))),
+      reps: Math.max(1, Math.min(600, Math.round(Number(e.reps) || 10))),
+      kg: Math.max(0, Math.min(1000, Number(e.kg) || 0)),
+      rir: Math.max(0, Math.min(4, Math.round(Number(e.rir) || 0))),
+      rest: Math.max(0, Math.min(600, Math.round(Number(e.rest) || 90))),
+      timed: !!e.timed,
+      videoFile: e.videoFile ? String(e.videoFile).slice(0, 255) : null,
+      videoUrl: e.videoUrl ? String(e.videoUrl).slice(0, 1200) : null,
+    }));
+    const now = new Date().toISOString();
+    const id = String(routine.id || ("pp_routine_" + Date.now()));
+    const rec = {
+      id,
+      name: String(routine.name || "RUTINA PROPLAYER").trim().slice(0, 80) || "RUTINA PROPLAYER",
+      tag: "PROPLAYER · PERSONALIZADA",
+      min: Math.max(5, Math.min(180, Math.round(Number(routine.min) || Math.max(15, exercises.length * 6)))),
+      desc: String(routine.desc || "Rutina creada por el Coach desde la biblioteca PROPLAYER.").slice(0, 220),
+      exercises,
+      source: "proplayer",
+      createdAt: routine.createdAt || now,
+      updatedAt: now,
+    };
+    const i = this.data.customRoutines.findIndex((x) => x.id === id);
+    if (i >= 0) this.data.customRoutines[i] = rec;
+    else this.data.customRoutines.unshift(rec);
+    this.data.customRoutines = this.data.customRoutines.slice(0, 100);
+    this.save(); emit("custom-routines", rec);
+    return rec;
+  },
+  customRoutine(id) { return (this.data.customRoutines || []).find((x) => x.id === id) || null; },
+  customRoutinesList() { return [...(this.data.customRoutines || [])]; },
+  deleteCustomRoutine(id) {
+    const before = (this.data.customRoutines || []).length;
+    this.data.customRoutines = (this.data.customRoutines || []).filter((x) => x.id !== id);
+    if (this.data.customRoutines.length === before) return false;
+    this.save(); emit("custom-routines", { id, deleted: true });
+    return true;
+  },
+
   // ---------- SESIÓN ACTIVA (persistente: sobrevive recargas) ----------
   setActiveSession(sess) { this.data.activeSession = sess; this.save(); emit("session", sess); },
   getActiveSession() { return this.data.activeSession; },
@@ -627,7 +793,8 @@ export const S = {
     if (t.workoutDone === workoutId) return null; // sin dobles recompensas
     t.trained = true;
     t.workoutDone = workoutId;
-    this.cerrarAsignacion(workoutId); // el loop cierra: lo asignado, cumplido
+    const closedAssignment = this.cerrarAsignacion(workoutId); // el loop cierra: lo asignado, cumplido
+    if (closedAssignment?.cloudAssignmentId) emit("cloud-assignment-complete", closedAssignment);
     this.data.stats.workouts++;
     const mins = minutes ?? WORKOUTS[workoutId]?.min ?? 30;
     this.data.stats.sessionsMin += mins;
@@ -647,7 +814,7 @@ export const S = {
     const t = this.data.today;
     t.startedWorkout = true;
     this.data.activeSession = null;
-    this.logJourney("workout", `Sesión ${WORKOUTS[workoutId]?.name || workoutId} abandonada · ${loggedSets} series conservadas`, 0);
+    this.logJourney("workout", `Sesión ${WORKOUTS[workoutId]?.name || this.customRoutine(workoutId)?.name || workoutId} abandonada · ${loggedSets} series conservadas`, 0);
     this.save();
     emit("today");
   },
@@ -697,6 +864,12 @@ export const S = {
     return base.map((id, day) => { const custom = this.data.plan.custom?.[day]; return custom === "-" ? null : custom || id; });
   },
   todayWorkout() {
+    const assigned = (this.data.asignaciones || []).find((a) =>
+      a.clienteId === "local" && a.estado === "pendiente" && a.customRoutineId && a.dia <= todayKey());
+    if (assigned) {
+      const custom = this.customRoutine(assigned.customRoutineId);
+      if (custom) return custom;
+    }
     const dow = (new Date().getDay() + 6) % 7;
     const id = this.weekPlan()[dow];
     const workout = id ? WORKOUTS[id] : null;
@@ -740,6 +913,7 @@ export const S = {
     Object.assign(this.data.profile, profile, { onboarded: true });
     this.logJourney("start", "BAYONA iniciado. La historia empieza aquí.", 0);
     this.save();
+    emit("profile", this.data.profile);
   },
 
   // ---------- VOZ PRIVADA (consentimiento explícito; solo en el dispositivo) ----------
@@ -784,13 +958,13 @@ export const S = {
     return { exportedAt: new Date().toISOString(), schema: SCHEMA, save: this.data, cycle: readCycle() };
   },
   deleteAll() {
-    // «borrar todo» tiene que borrar también las instantáneas, o el
-    // botón de borrar datos sería una mentira.
-    try { localStorage.removeItem(KEY); } catch { /* nada */ }
-    try { localStorage.removeItem("bayona.backup.v1"); } catch { /* nada */ }
-    try { localStorage.removeItem("bayona.save.corrupt"); } catch { /* nada */ }
-    deleteCycle();
-    resetConsents(); // la clave de consents solo la toca consents.js
-    this.reset(false);
+    // Borra el namespace personal entero de la identidad activa: progreso,
+    // salud, consentimientos, diario, chats, Coach Studio, colas y backups.
+    // La sesión Auth y las preferencias del dispositivo se conservan.
+    try { clearActiveUserData(); } catch { /* nada */ }
+    resetConsents(); // además invalida la caché en memoria del módulo de consentimientos
+    // CacheStorage no pertenece a localStorage: el avatar 3D se limpia aparte.
+    import("./avatar3d.js").then(({ clearActiveAvatarCache }) => clearActiveAvatarCache()).catch(() => {});
+    this.reset(false); // deja un estado limpio y válido para seguir en la cuenta
   },
 };

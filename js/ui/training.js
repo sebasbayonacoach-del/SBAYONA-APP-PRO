@@ -10,7 +10,7 @@ import {
   nextLoad, warmupSets, plateMath, todaysSession, archiveSet,
 } from "../engine.js";
 import { previewWorkoutXP, workoutCompleteReward, setReward, prReward } from "../rewards.js";
-import { videoFor, posterFor, tipFor, DAY_ICONS } from "../media.js";
+import { videoFor, posterFor, tipFor, DAY_ICONS, bindVideoRecovery, pauseVideoWhenRemoved } from "../media.js";
 import { esc, fmtDec, fmtInt, fmtDate, t } from "../i18n.js";
 import {
   UI, $, el, elT, openDrawer, openSection, showModal, hideModal, toast,
@@ -18,6 +18,7 @@ import {
 } from "./shared.js";
 import { confirmEarlyFinish } from "./cinematics.js";
 import { createRestClock } from "../rest-clock.js";
+import { openNativeMusic } from "../integrations/native-context.js";
 
 const EXACT_POSE = { squat: 1, bench: 1, ohp: 1, pullup: 1, row: 1, lunge: 1, curl: 1, plank: 1 };
 const AVATAR_ACTION = {
@@ -28,8 +29,62 @@ const AVATAR_ACTION = {
 const timedOf = (e) => !!(e.timed || e.ex === "plank" || e.ex === "mobility" || e.ex === "breathing");
 const schemeText = (e) => {
   const load = e.kg ? `${fmtDec(e.kg)} kg` : "PESO CORPORAL";
-  return `${e.sets} × ${timedOf(e) ? `${e.reps} s` : `${e.reps} reps`} · ${load} · RIR ${e.rir}`;
+  const rest = Number.isFinite(Number(e.rest)) ? ` · ${Math.max(0, Math.round(Number(e.rest)))} s descanso` : "";
+  return `${e.sets} × ${timedOf(e) ? `${e.reps} s` : `${e.reps} reps`} · ${load} · RIR ${e.rir}${rest}`;
 };
+
+function exerciseDef(e) {
+  return EXERCISES[e.ex] || {
+    name: e.name || "EJERCICIO PROPLAYER",
+    muscle: e.muscle || "FULL",
+    demo: "idle",
+    timed: !!e.timed,
+  };
+}
+
+function sessionVideoFor(e) {
+  if (e.videoUrl) return e.videoUrl;
+  const local = ["localhost", "127.0.0.1", "::1"].includes(globalThis.location?.hostname || "");
+  if (local && e.videoFile) return "./private-trainingym/media/" + encodeURIComponent(e.videoFile);
+  return videoFor(e.ex);
+}
+
+function sessionPosterFor(e) {
+  return EXERCISES[e.ex] ? posterFor(e.ex) : "";
+}
+
+function sessionTip(e) {
+  if (EXERCISES[e.ex]) return tipFor(e.ex);
+  return "Ejercicio PROPLAYER seleccionado por el Coach. Sigue la demostración y los parámetros de la rutina asignada.";
+}
+
+function attachVideoPlayer(host, source, poster, label, badge = "", observeModal = false) {
+  const frame = el("div", "media-hero");
+  frame.style.marginTop = "14px";
+  if (badge) frame.append(elT("span", "badge demo", badge));
+  const fallback = document.createElement("img");
+  fallback.alt = "";
+  fallback.hidden = true;
+  if (poster) fallback.src = poster;
+  const video = document.createElement("video");
+  video.src = source;
+  video.poster = poster || "";
+  video.muted = true;
+  video.setAttribute("aria-label", label);
+  const status = elT("p", "media-caption", "Cargando demostración…");
+  status.style.fontFamily = "var(--sans)";
+  status.style.fontSize = "12px";
+  status.style.letterSpacing = "normal";
+  status.style.textTransform = "none";
+  const retry = elT("button", "btn", "REINTENTAR VÍDEO");
+  retry.type = "button";
+  retry.hidden = true;
+  frame.append(fallback, video);
+  host.append(frame, status, retry);
+  const cleanupVideo = bindVideoRecovery(video, { status, retryButton: retry, fallback });
+  pauseVideoWhenRemoved(video, observeModal ? $("#modal-box") : document.body, cleanupVideo);
+  return video;
+}
 
 // ============================================================
 // CATÁLOGO DEL DÍA
@@ -50,15 +105,26 @@ BUILDERS.training = (body) => {
   }
   const rhythm = rhythmTrainingCard();
   if (rhythm) body.appendChild(rhythm);
+
+  const music = el("button", "btn btn-block", t("training.music"));
+  music.type = "button";
+  music.onclick = () => openNativeMusic(t("training.musicQuery"));
+  body.appendChild(music);
+
+  // En una app de entrenamiento, HOY manda. La biblioteca técnica queda
+  // disponible después de la acción principal, no compite con ella.
   const goal = S.data.profile.goal;
   body.appendChild(el("div", "sec-label", t("training.personalPlan", { goal: esc(goal) })));
   const w = S.todayWorkout();
   if (!w) {
-    body.appendChild(el("div", "card", `<h4>DÍA DE RECUPERACIÓN</h4><div class="sub">Hoy no hay sesión de fuerza programada. La fase actual prioriza recuperación activa.</div>`));
-    body.appendChild(workoutCard(WORKOUTS.mobility_flow));
+    const recovery = el("div", "card today-recovery-card", `<h4>DÍA DE RECUPERACIÓN</h4><div class="sub">Hoy no hay sesión de fuerza programada. La fase actual prioriza recuperación activa.</div>`);
+    body.appendChild(recovery);
+    body.appendChild(workoutCard(WORKOUTS.mobility_flow, true));
   } else {
-    body.appendChild(workoutCard(w));
+    body.appendChild(workoutCard(w, true));
   }
+
+  body.appendChild(proplayerGateway());
   body.appendChild(el("div", "sec-label", t("training.weekCalendar")));
   body.appendChild(weekCalendar());
   body.appendChild(el("div", "sec-label", t("training.catalog")));
@@ -75,6 +141,30 @@ BUILDERS.training = (body) => {
   };
   search.addEventListener("input", renderResults);body.append(label, search, results);renderResults();
 };
+
+function proplayerGateway() {
+  const personal = document.body.dataset.entryRole !== "coach";
+  const card = el("section", "proplayer-gateway");
+  const copy = el("div", "proplayer-gateway-copy");
+  copy.append(
+    elT("span", "proplayer-kicker", "BAYONA / PROPLAYER"),
+    elT("h3", "", personal ? t("family.training.title") : "Biblioteca técnica · 3.141 ejercicios"),
+    elT("p", "", personal
+      ? t("family.training.copy")
+      : "Fuerza, movilidad y cardio. El catálogo registra 2.255 fichas con referencia a vídeo y 1.607 nombres de archivo distintos; la disponibilidad depende del origen.")
+  );
+  const stats = el("div", "proplayer-gateway-stats");
+  [["3.141","EJERCICIOS"],["2.255","CON REFERENCIA"],["1.607","NOMBRES DE ARCHIVO"]].forEach(([value,label]) => {
+    const item = el("span");
+    item.append(elT("strong", "", value), elT("small", "", label));
+    stats.append(item);
+  });
+  const open = elT("button", "btn btn-primary", personal ? t("family.training.open") : "ABRIR PROPLAYER");
+  open.type = "button";
+  open.addEventListener("click", () => openSection("library"));
+  card.append(copy, stats, open);
+  return card;
+}
 
 function resumeCard(act) {
   const c = el("div", "card");
@@ -97,11 +187,7 @@ function openExerciseDetail(exKey) {
   const E = EXERCISES[exKey];
   const vid = videoFor(exKey);
   const media = vid
-    ? `<div class="media-hero" style="margin-top:14px">
-        <span class="badge demo">DEMO PREGRABADA</span>
-        <video src="${vid}" autoplay loop muted playsinline poster="${posterFor(exKey) || ""}"></video>
-      </div>
-      <div class="media-caption">Vídeo de demostración pregrabado · no es una transmisión en vivo</div>`
+    ? `<div id="training-video-player"></div>`
     : `<div class="media-hero missing" style="margin-top:14px"><span class="badge demo">SIN VÍDEO</span>
         <div class="media-missing">Sin demostración en vídeo para este ejercicio.<br>Sigue las instrucciones escritas.</div></div>`;
   showModal(`
@@ -112,7 +198,30 @@ function openExerciseDetail(exKey) {
     <div class="reward-line"><span>MÚSCULO</span><b>${esc(E.muscle)}</b></div>
     <div class="reward-line"><span>XP POR SERIE</span><b>~+${setReward({ reps: 8, exercise: exKey }).xp} XP (8 reps)</b></div>
     <button class="btn btn-primary btn-block btn-big" id="m-ok" style="margin-top:16px">ENTENDIDO</button>
-  `, () => { $("#m-ok").onclick = hideModal; });
+  `, () => {
+    $("#m-ok").onclick = hideModal;
+    if (vid) attachVideoPlayer($("#training-video-player"), vid, posterFor(exKey) || "", `Demostración de ${E.name}`, "DEMO PREGRABADA", true);
+  });
+}
+
+function openSessionExerciseDetail(e) {
+  if (EXERCISES[e.ex]) return openExerciseDetail(e.ex);
+  const E = exerciseDef(e);
+  const vid = sessionVideoFor(e);
+  const media = vid
+    ? `<div id="training-video-player"></div>`
+    : `<div class="media-hero missing" style="margin-top:14px"><span class="badge demo">SIN VÍDEO</span><div class="media-missing">La ficha no tiene MP4 asociado.</div></div>`;
+  showModal(`
+    <div class="cine-tag">PROPLAYER · ${esc(E.muscle)}</div>
+    <div class="cine-title" style="font-size:22px">${esc(E.name)}</div>
+    ${media}
+    <div class="cine-sub" style="text-align:left">${esc(sessionTip(e))}</div>
+    <div class="reward-line"><span>PAUTA</span><b>${esc(schemeText(e))}</b></div>
+    <button class="btn btn-primary btn-block btn-big" id="m-ok" style="margin-top:16px">ENTENDIDO</button>
+  `, () => {
+    $("#m-ok").onclick = hideModal;
+    if (vid) attachVideoPlayer($("#training-video-player"), vid, sessionPosterFor(e), `Demostración de ${E.name}`, "PROPLAYER", true);
+  });
 }
 
 // ---------------- CALENDARIO SEMANAL ----------------
@@ -204,13 +313,14 @@ function showDayDetail(wid, date, cell, grid) {
   });
 }
 
-function workoutCard(w) {
+function workoutCard(w, featured = false) {
   const done = S.data.today.workoutDone === w.id;
   const auto = todaysSession();
   const isToday = auto && auto.workout.id === w.id;
   const prev = previewWorkoutXP(w);
   const bonus = workoutCompleteReward({ minutes: w.min });
   const c = el("div", "card workout-card");
+  if (featured) c.classList.add("today-workout-card");
   c.innerHTML = `
     <div class="card-row">
       <div class="grow">
@@ -250,6 +360,15 @@ function startWorkout(w) {
     exIdx: 0, setIdx: 0, logged: 0, plannedSets,
     minutes: plan.min, xpAcc: 0,
     startedAt: Date.now(), updatedAt: Date.now(),
+    phase: "prep",
+    preparation: {
+      energy: S.data.today.energy ?? null,
+      discomfort: 0,
+      objective: "",
+      warmupDone: false,
+    },
+    closure: null,
+    earlyFinish: false,
     setsDone: [],
   };
   UI.session = sess;
@@ -277,10 +396,17 @@ function renderSession() {
   prog.innerHTML = `<div class="card-row"><span class="pill gold">${esc(session.logged)} / ${esc(session.plannedSets)} SERIES REGISTRADAS</span><span class="pill">EJERCICIO ${Math.min(session.exIdx+1,session.exercises.length)} DE ${session.exercises.length}</span></div><div class="fit-session-progress" role="progressbar" aria-label="Series registradas" aria-valuemin="0" aria-valuemax="${session.plannedSets}" aria-valuenow="${session.logged}"><i style="width:${session.logged/Math.max(1,session.plannedSets)*100}%"></i></div>`;
   body.appendChild(prog);
 
+  const libraryQuick = el("div", "fit-session-library");
+  const libraryButton = elT("button", "btn", "BIBLIOTECA 3.141");
+  libraryButton.type = "button";
+  libraryButton.addEventListener("click", () => openSection("library"));
+  libraryQuick.append(elT("span", "", "¿Necesitas consultar otra técnica?"), libraryButton);
+  body.appendChild(libraryQuick);
+
   if (exIdx >= session.exercises.length) return finishWorkout();
 
   const s = session.exercises[exIdx];
-  const E = EXERCISES[s.ex];
+  const E = exerciseDef(s);
   // ORDEN DE SESIÓN: primero lo accionable (el formulario se ve sin scroll en móvil)
   const hero = el("div", "set-hero");
   hero.innerHTML = `
@@ -293,12 +419,14 @@ function renderSession() {
   body.appendChild(setForm(s, setIdx, sug));
   const technique = el("details", "fit-technique");
   technique.append(el("summary", "", "Técnica e instrucciones"));
-  const vid = videoFor(s.ex);
+  const vid = sessionVideoFor(s);
   if (vid) {
-    technique.append(el("div", "media-hero", `<video src="${vid}" controls muted playsinline preload="none" poster="${posterFor(s.ex) || ""}"></video>`));
-    technique.append(el("div", "media-caption", "Demostración pregrabada"));
+    const playerHost = el("div", "fit-video-player");
+    technique.append(playerHost);
+    const video = attachVideoPlayer(playerHost, vid, sessionPosterFor(s), `Demostración de ${E.name}`);
+    technique.addEventListener("toggle", () => { if (!technique.open) video.pause(); });
   }
-  technique.append(el("p", "media-caption", esc(tipFor(s.ex))));
+  technique.append(el("p", "media-caption", esc(sessionTip(s))));
   body.append(technique);
 
   // ---- MOTOR DE RENDIMIENTO: la carga sugerida SE USA en el registro ----
@@ -327,26 +455,28 @@ function renderSession() {
   body.appendChild(el("div", "media-caption", "CORE es tu coach local (sin nube, no clínico). Al preguntar, la sesión se pausa y puedes reanudarla sin perder nada."));
   body.appendChild(el("div", "sec-label", `PLAN DE HOY · ${session.exercises.length} EJERCICIOS`));
   session.exercises.forEach((sx, i) => {
-    const E2 = EXERCISES[sx.ex];
+    const E2 = exerciseDef(sx);
     const row = el("button", "ex-media-row");
     let dots = "";
     for (let k = 0; k < sx.sets; k++) dots += `<span class="set-dot ${i < exIdx || (i === exIdx && k < setIdx) ? "done" : ""}"></span>`;
-    const thumb = posterFor(sx.ex) ? `<img src="${posterFor(sx.ex)}" alt="${esc(E2.name)}" loading="lazy" />` : `<div class="no-thumb">—</div>`;
+    const thumbUrl = sessionPosterFor(sx);
+    const thumb = thumbUrl ? `<img src="${thumbUrl}" alt="${esc(E2.name)}" loading="lazy" />` : `<div class="no-thumb">${sx.videoFile ? "▶" : "—"}</div>`;
     row.innerHTML = `
       <div class="ex-thumb">${thumb}</div>
       <div>
         <div class="ex-name">${String(i + 1).padStart(2, "0")} · ${esc(E2.name)}</div>
         <div class="ex-scheme">${esc(schemeText(sx))}</div>
-        <div class="ex-tip">${esc(tipFor(sx.ex))}</div>
+        <div class="ex-tip">${esc(sessionTip(sx))}</div>
         <div style="display:flex;gap:4px;margin-top:8px">${dots}</div>
       </div>`;
-    row.addEventListener("click", () => openExerciseDetail(sx.ex));
+    row.addEventListener("click", () => openSessionExerciseDetail(sx));
     body.appendChild(row);
   });
 
   const rowBtns = el("div", "card-row");
-  const bRest = el("button", "btn grow", "DESCANSO 90 s");
-  bRest.addEventListener("click", () => startRest(90));
+  const manualRest = Math.max(0, Math.round(Number(s.rest ?? 90)));
+  const bRest = el("button", "btn grow", "DESCANSO " + manualRest + " s");
+  bRest.addEventListener("click", () => manualRest > 0 ? startRest(manualRest) : toast("SIN DESCANSO PROGRAMADO", "Este ejercicio tiene 0 s de descanso."));
   const bSkip = el("button", "btn grow", "SALTAR EJERCICIO");
   bSkip.addEventListener("click", () => {
     S.logJourney("training", `Ejercicio ${E.name} saltado (queda constancia)`, 0);
@@ -421,7 +551,9 @@ function logCurrentSet({ kg, reps, rir }) {
     formScore: null,
   });
   if (!res) return toast("SERIE YA REGISTRADA", "Esa serie ya estaba guardada (sin XP duplicado).");
-  archiveSet(s.ex, kg, reps, rir);
+  const E = exerciseDef(s);
+  const restSec = Math.max(0, Math.round(Number(s.rest ?? 90)));
+  archiveSet(s.ex, kg, reps, rir, E.muscle);
   session.setsDone.push({ idKey, exKey: s.ex, exIdx: session.exIdx, setIdx: session.setIdx, kg, reps, rir, seconds: timed ? reps : 0, xp: res.xp, pr: res.pr, skill: res.skill, ts: Date.now() });
   session.logged++;
   session.xpAcc = (session.xpAcc || 0) + res.xp;
@@ -432,7 +564,7 @@ function logCurrentSet({ kg, reps, rir }) {
   else session.setIdx++;
   persist();
   renderSession();
-  if (UI.session) startRest(90);
+  if (UI.session && restSec > 0) startRest(restSec);
 }
 
 function undoLastSet() {
@@ -461,7 +593,7 @@ function startRest(sec) {
   wrap.innerHTML = `<div class="breath-circle big" id="rest-circle" role="timer" aria-label="${esc(t("training.restTimerLabel"))}">${clock.seconds()} s</div><div class="mono" style="color:var(--mute);font-size:11px">${esc(t("training.restMessage"))}</div>`;
   body.appendChild(wrap);
   const next = UI.session.exercises[UI.session.exIdx];
-  if (next) body.append(el("p", "fit-rest-next", `Después: ${esc(EXERCISES[next.ex].name)} · serie ${UI.session.setIdx + 1}/${next.sets}`));
+  if (next) body.append(el("p", "fit-rest-next", `Después: ${esc(exerciseDef(next).name)} · serie ${UI.session.setIdx + 1}/${next.sets}`));
   UI.W?.avatar.setAction("idle");
   const adjust = el("div", "card-row");
   const less = el("button", "btn grow", t("training.restLess"));

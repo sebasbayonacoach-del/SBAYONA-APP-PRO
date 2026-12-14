@@ -1,26 +1,99 @@
 // ============================================================
-// BAYONA — ONBOARDING ÚNICO: crea tu personaje y tu perfil BAYONA
-// Un solo proceso de bienvenida (antes había dos). Conserva lo escrito al
-// retroceder, permite omitir lo opcional y termina en una acción real.
+// BAYONA — ONBOARDING v3 · conocer sin interrogar
+// ------------------------------------------------------------
+// Seis pasos esenciales; tres ajustes adicionales opcionales. Perfil v4 por dentro, compatibilidad v2 por fuera.
+// Seguridad = screening, nunca diagnóstico. Permisos del sistema se piden
+// después, cuando existe contexto.
 // ============================================================
 import { S } from "./state.js";
-import { esc } from "./i18n.js";
-import { setConsent, migrateLegacyConsents } from "./consents.js";
+import { esc, t } from "./i18n.js";
+import {
+  GOALS, EXPERIENCE, TRAINING_PLACES, validateProfile,
+  legacyEquipmentFromPlaces, availabilityFromDays,
+} from "./personalization.js";
+import { PLAN_META, normalizePlan } from "./entitlements.js";
+import {
+  scoreParQ, PAR_Q_ITEMS, contextualizeTrainingScreening,
+} from "./health/healthMap.js";
 
-migrateLegacyConsents();
+const ESSENTIAL_STEPS = Object.freeze([0, 1, 2, 3, 5, 8]);
+const EXTENDED_STEPS = Object.freeze([0, 1, 2, 3, 5, 4, 6, 7, 8]);
+export function onboardingRoute(extended = false) { return extended ? EXTENDED_STEPS : ESSENTIAL_STEPS; }
+function steps() { return onboardingRoute(st.extended); }
+const DAYS = ["L","M","X","J","V","S","D"];
+const WINDOWS = [
+  ["morning","Mañana"],
+  ["afternoon","Tarde"],
+  ["evening","Noche"],
+];
+const DURATIONS = [15,30,45,60];
 
-const SKINS = ["#e0e0e0", "#c9c9c9", "#a6a6a6", "#808080", "#5c5c5c", "#3a3a3a"];
-const GOALS = ["FUERZA", "HIPERTROFIA", "RESISTENCIA", "SALUD"];
-const EXP = ["EMPIEZO AHORA", "ALGO DE EXPERIENCIA", "ENTRENO HACE AÑOS"];
-const AVAIL = ["2 DÍAS/SEMANA", "3 DÍAS/SEMANA", "4-5 DÍAS/SEMANA", "CASI A DIARIO"];
-const EQUIP = ["SIN EQUIPAMIENTO", "MANCUERNAS/BANDAS", "GIMNASIO COMPLETO"];
+const GOAL_LABEL = {
+  "COMPOSICIÓN CORPORAL": ["◒","Composición corporal"],
+  "HIPERTROFIA MUSCULAR": ["⬡","Ganar músculo"],
+  "FUERZA Y POTENCIA": ["⚡","Fuerza y potencia"],
+  "RESISTENCIA Y CONDICIÓN FÍSICA": ["∞","Resistencia"],
+  "MOVILIDAD Y FUNCIÓN": ["↔","Moverme mejor"],
+  "RENDIMIENTO DEPORTIVO": ["◆","Rendimiento"],
+  "BIENESTAR Y ADHERENCIA": ["○","Sentirme mejor"],
+  "VOLVER A ENTRENAR": ["↺","Volver a entrenar"],
+  "PREPARAR UNA PRUEBA": ["◎","Preparar una prueba"],
+};
+
+const PLACE_LABEL = {
+  "CASA · SIN MATERIAL": ["⌂","Casa · sin material"],
+  "CASA · CON MATERIAL": ["▣","Casa · con material"],
+  "GIMNASIO": ["▦","Gimnasio"],
+  "PARQUE / CALISTENIA": ["⌁","Parque / calistenia"],
+  "PISTA / CAMPO": ["◇","Pista / campo"],
+  "PISCINA": ["≈","Piscina"],
+  "BOX / ESTUDIO": ["⬒","Box / estudio"],
+  "CLUB DEPORTIVO": ["◈","Club deportivo"],
+  "TRABAJO": ["□","Trabajo"],
+  "VIAJO MUCHO": ["↗","Viajo mucho"],
+};
+
+const COACHES = [
+  {
+    id:"sebastian", initials:"SB", name:"Sebastián", role:"Coach",
+    copy:"Directo, técnico y cercano. Te explica el porqué y te mantiene enfocado.",
+  },
+  {
+    id:"mara", initials:"M", name:"Mara", role:"Coach digital",
+    copy:"Calma, claridad y acompañamiento. Misma ciencia, otro estilo de conversación.",
+  },
+  {
+    id:"minimal", initials:"◌", name:"Minimal", role:"Sin personaje",
+    copy:"Solo datos, acciones y recordatorios. Sin conversación innecesaria.",
+  },
+];
+
+const PLANS = ["free","raiz","performance","elite"];
 
 const st = {
-  step: 0,
-  name: "", goal: "FUERZA", experience: EXP[1], availability: AVAIL[1], equipment: EQUIP[1],
-  sessionMinutes: "30",
-  skinIdx: 0, face: null, skinHex: null, avatar3d: null,
-  consentVision: false, consentHealth: false, consentAvatar3d: false,
+  step:0,
+  extended:false,
+  name:"",
+  goals:["BIENESTAR Y ADHERENCIA"],
+  goalPrimary:"BIENESTAR Y ADHERENCIA",
+  customGoal:"",
+  trainingPlaces:["CASA · CON MATERIAL"],
+  customPlace:"",
+  equipmentText:"",
+  weeklyDays:["L","X","V"],
+  preferredWindows:[],
+  difficultDays:[],
+  sessionMinutes:"30",
+  birthDate:"",
+  physiologySex:"unspecified",
+  safety:Object.fromEntries(PAR_Q_ITEMS.map((x)=>[x.id,false])),
+  healthDetails:{
+    currentInjuries:"", currentPain:"", conditions:"", medications:"",
+    professionalRestrictions:"", allergiesIntolerances:"", pregnancyPostpartum:"none",
+  },
+  coachPersona:"sebastian",
+  membershipPlan:"free",
+  experience:EXPERIENCE[1],
 };
 
 const el = (html) => {
@@ -29,323 +102,570 @@ const el = (html) => {
   return t.content.firstChild;
 };
 
-function dots() {
-  return `<div id="ob-dots" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="${i === st.step ? "on" : ""}"></i>`).join("")}</div>
-    <span class="sr-only">Paso ${st.step + 1} de 4</span>`;
+function progress() {
+  const current = Math.max(0, steps().indexOf(st.step)) + 1;
+  const total = steps().length;
+  const pct=Math.round((current/total)*100);
+  return `
+    <div class="ob-top">
+      <span>BAYONA</span>
+      <span>${current} / ${total}</span>
+    </div>
+    <div class="ob-progress" aria-hidden="true"><i style="width:${pct}%"></i></div>
+    <span class="sr-only">Paso ${current} de ${total}</span>`;
 }
-function chipRow(key, values, labelId) {
-  return `<div class="ob-row" role="group" aria-labelledby="${labelId}">${values.map((v) =>
-    `<button data-k="${key}" data-v="${esc(v)}" aria-pressed="${st[key] === v}" class="${st[key] === v ? "on" : ""}">${esc(v)}</button>`).join("")}</div>`;
+
+function footer({done=false,back=true,next=true}={}) {
+  return `<div class="ob-actions">
+    ${back?'<button class="ob-back" id="ob-back" type="button" aria-label="${esc(t("onboarding.back"))}">←</button>':'<span></span>'}
+    ${done
+      ? '<button class="ob-primary" id="ob-done" type="button">ENTRAR A MI ESPACIO</button>'
+      : next?'<button class="ob-primary" id="ob-next" type="button">CONTINUAR</button>':''}
+  </div>`;
+}
+
+function toggleGrid(key, rows, selected, label) {
+  return `<div class="ob-choice-grid" role="group" aria-label="${esc(label)}">${rows.map(([value,icon,title])=>`
+    <button type="button" class="ob-choice ${selected.includes(value)?"on":""}" data-toggle="${key}" data-v="${esc(value)}" aria-pressed="${selected.includes(value)}">
+      <span class="ob-choice-icon" aria-hidden="true">${icon}</span>
+      <strong>${esc(title)}</strong>
+    </button>`).join("")}</div>`;
+}
+
+function singleGrid(key, rows, value, label) {
+  return `<div class="ob-choice-grid" role="group" aria-label="${esc(label)}">${rows.map(([v,icon,title])=>`
+    <button type="button" class="ob-choice ${value===v?"on":""}" data-single="${key}" data-v="${esc(v)}" aria-pressed="${value===v}">
+      <span class="ob-choice-icon" aria-hidden="true">${icon}</span>
+      <strong>${esc(title)}</strong>
+    </button>`).join("")}</div>`;
+}
+
+function ageInfo() {
+  if (!st.birthDate) return {age:null,ageBand:null,minor:false};
+  const d=new Date(st.birthDate+"T12:00:00");
+  if (Number.isNaN(d.getTime())) return {age:null,ageBand:null,minor:false};
+  const now=new Date();
+  let age=now.getFullYear()-d.getFullYear();
+  const beforeBirthday=(now.getMonth()<d.getMonth())||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate());
+  if (beforeBirthday) age--;
+  if (age<0||age>110) return {age:null,ageBand:null,minor:false};
+  const ageBand=age<13?"child":age<18?"adolescent":age<35?"adult-young":age<60?"adult":"older-adult";
+  return {age,ageBand,minor:age<18};
+}
+
+function safetyResult() {
+  return contextualizeTrainingScreening(scoreParQ(st.safety), st.healthDetails);
 }
 
 function view() {
-  if (st.step === 0) return `
-    ${dots()}
-    <div class="ob-eyebrow">BIENVENIDA A TU NUEVO RITMO</div>
-    <h2>EMPIEZA CONTIGO</h2>
-    <div class="ob-sub">Tu entrenamiento, tu tiempo y tu forma de avanzar. Vamos a preparar tu punto de partida.</div>
-    <label id="lbl-name" for="ob-name">TU NOMBRE O APODO (opcional)</label>
-    <input id="ob-name" maxlength="18" placeholder="p. ej. Sebas" value="${esc(st.name)}" />
-    <details class="ob-avatar-options"><summary>PERSONALIZAR MI PERSONAJE · OPCIONAL</summary>
-    <label id="lbl-skin">TONO DE PIEL</label>
-    <div class="ob-row" id="ob-skins" role="group" aria-labelledby="lbl-skin">${SKINS.map((s, i) =>
-      `<button data-skin="${i}" aria-label="Tono de piel ${i + 1}" aria-pressed="${i === st.skinIdx}" style="width:38px;height:38px;border-radius:50%;background:${s};border:3px solid ${i === st.skinIdx ? "var(--acc-2)" : "transparent"};box-shadow:${i === st.skinIdx ? "0 0 0 3px var(--acc-soft)" : "none"}"></button>`).join("")}</div>
-    <label id="lbl-face">FOTO (opcional) · será la cara de tu personaje, solo en tu dispositivo</label>
-    <div class="ob-row">
-      <label class="ob-file">SUBIR FOTO<input type="file" id="ob-face" accept="image/*" hidden /></label>
-      <span id="ob-face-ok" style="font-size:12px;align-self:center"></span>
+  if (st.step===0) return `
+    ${progress()}
+    <div class="ob-stage">
+      <div class="ob-symbol">◈</div>
+      <div class="ob-kicker">PRIMERO, TÚ</div>
+      <h2>¿Cómo quieres que te llamemos?</h2>
+      <p>Nombre o apodo. Lo usamos para que BAYONA se sienta tuya.</p>
+      <label class="sr-only" for="ob-name">Nombre o apodo</label>
+      <input id="ob-name" maxlength="18" autocomplete="given-name" placeholder="Tu nombre o apodo" value="${esc(st.name)}" />
     </div>
-    <label id="lbl-a3d">AVATAR 3D (opcional) · tu cuerpo completo en el juego</label>
-    <div class="ob-row">
-      <button type="button" id="ob-a3d" style="border-color:var(--acc-2);font-weight:800">CREAR MI AVATAR 3D ◈</button>
-      <span id="ob-a3d-ok" style="font-size:12px;align-self:center"></span>
+    ${footer({back:false})}`;
+
+  if (st.step===1) {
+    const rows=GOALS.map((g)=>[g,GOAL_LABEL[g]?.[0]||"○",GOAL_LABEL[g]?.[1]||g]);
+    const selected=st.goals.length?st.goals:["BIENESTAR Y ADHERENCIA"];
+    return `
+      ${progress()}
+      <div class="ob-stage">
+        <div class="ob-kicker">LO QUE IMPORTA AHORA</div>
+        <h2>¿Qué quieres conseguir?</h2>
+        <p>Puedes elegir varias. Marca una como prioridad principal abajo.</p>
+        ${toggleGrid("goals",rows,selected,"Objetivos")}
+        <div class="ob-inline-field">
+          <label for="ob-custom-goal">¿Algo distinto?</label>
+          <input id="ob-custom-goal" maxlength="80" placeholder="Ej. volver a correr una 10K" value="${esc(st.customGoal)}">
+        </div>
+        <label class="ob-select-label" for="ob-primary-goal">PRIORIDAD PRINCIPAL</label>
+        <select id="ob-primary-goal">${selected.map((g)=>`<option value="${esc(g)}" ${st.goalPrimary===g?"selected":""}>${esc(GOAL_LABEL[g]?.[1]||g)}</option>`).join("")}</select>
+      </div>
+      ${footer()}`;
+  }
+
+  if (st.step===2) {
+    const rows=TRAINING_PLACES.map((p)=>[p,PLACE_LABEL[p]?.[0]||"○",PLACE_LABEL[p]?.[1]||p]);
+    return `
+      ${progress()}
+      <div class="ob-stage">
+        <div class="ob-kicker">TU ENTORNO REAL</div>
+        <h2>¿Dónde entrenas de verdad?</h2>
+        <p>Elige todo lo que uses. BAYONA adapta los ejercicios al contexto disponible.</p>
+        ${toggleGrid("trainingPlaces",rows,st.trainingPlaces,"Lugares de entrenamiento")}
+        <div class="ob-inline-field">
+          <label for="ob-custom-place">Otro lugar</label>
+          <input id="ob-custom-place" maxlength="80" placeholder="Ej. garaje, playa, sala del hotel" value="${esc(st.customPlace)}">
+        </div>
+        <div class="ob-inline-field">
+          <label for="ob-equipment">Material que sí tienes · opcional</label>
+          <input id="ob-equipment" maxlength="240" placeholder="Ej. mancuernas, bandas, barra, banco" value="${esc(st.equipmentText)}">
+          <small>Sepáralo por comas. No hace falta listar lo que no usas.</small>
+        </div>
+      </div>
+      ${footer()}`;
+  }
+
+  if (st.step===3) return `
+    ${progress()}
+    <div class="ob-stage">
+      <div class="ob-kicker">TU SEMANA REAL</div>
+      <h2>¿Cuándo suele caber entrenar?</h2>
+      <p>No tienes que acertar para siempre. Marca días posibles y una duración aproximada; BAYONA puede reajustarlo después.</p>
+      <div class="ob-days" role="group" aria-label="${esc(t("onboarding.days.aria"))}">
+        ${DAYS.map((d)=>`<button type="button" data-day="${d}" class="${st.weeklyDays.includes(d)?"on":""}" aria-pressed="${st.weeklyDays.includes(d)}">${d}</button>`).join("")}
+      </div>
+      <div class="ob-mini-title">MOMENTO PREFERIDO · OPCIONAL</div>
+      <div class="ob-chips" role="group" aria-label="${esc(t("onboarding.windows.aria"))}">
+        ${WINDOWS.map(([v,l])=>`<button type="button" data-window="${v}" class="${st.preferredWindows.includes(v)?"on":""}" aria-pressed="${st.preferredWindows.includes(v)}">${l}</button>`).join("")}
+      </div>
+      <div class="ob-mini-title">DÍAS QUE SUELEN COMPLICARSE · OPCIONAL</div>
+      <div class="ob-days ob-days-difficult" role="group" aria-label="${esc(t("onboarding.difficultDays.aria"))}">
+        ${DAYS.map((d)=>`<button type="button" data-difficult-day="${d}" class="${st.difficultDays.includes(d)?"on":""}" aria-pressed="${st.difficultDays.includes(d)}">${d}</button>`).join("")}
+      </div>
+      <div class="ob-mini-title">EN UN DÍA NORMAL, ¿QUÉ SUELE CABER?</div>
+      <div class="ob-duration" role="group" aria-label="${esc(t("onboarding.duration.aria"))}">
+        ${DURATIONS.map((m)=>`<button type="button" data-minutes="${m}" class="${String(m)===st.sessionMinutes?"on":""}" aria-pressed="${String(m)===st.sessionMinutes}"><b>${m}</b><span>min</span></button>`).join("")}
+      </div>
     </div>
-    <label class="ob-check"><input type="checkbox" id="ob-ca3" ${st.consentAvatar3d ? "checked" : ""} />
-      <span><b>Avatar 3D:</b> tu selfie se procesa en Avaturn para crear el cuerpo 3D. Sin esto juegas con tu foto, y lo creas cuando quieras en APARIENCIA.</span></label>
-    </details>
-    <button class="big" id="ob-next">CONTINUAR →</button>
-    <button class="big ob-fast" id="ob-fast">EMPEZAR YA</button>
-    <div class="ob-fast-note">Con valores por defecto (objetivo FUERZA · 3 días/semana). Los cambias cuando quieras.</div>`;
+    ${footer()}`;
 
-  if (st.step === 1) return `
-    ${dots()}
-    <h2>TU OBJETIVO</h2>
-    <div class="ob-sub">Lo cambiarás cuando quieras.</div>
-    <label id="lbl-goal">¿QUÉ QUIERES LOGRAR PRIMERO?</label>
-    ${chipRow("goal", GOALS, "lbl-goal")}
-    <label id="lbl-exp">EXPERIENCIA PREVIA</label>
-    ${chipRow("experience", EXP, "lbl-exp")}
-    <button class="big" id="ob-next">CONTINUAR →</button>
-    <button class="big ob-back" id="ob-back">← ATRÁS</button>`;
+  if (st.step===4) {
+    const a=ageInfo();
+    return `
+      ${progress()}
+      <div class="ob-stage">
+        <div class="ob-kicker">TU ETAPA</div>
+        <h2>El mismo plan no sirve para todos.</h2>
+        <p>La edad y la etapa de desarrollo cambian cómo interpretamos carga, recuperación y progresión. Puedes dejarlo para más tarde.</p>
+        <div class="ob-inline-field">
+          <label for="ob-birth">Fecha de nacimiento · opcional</label>
+          <input id="ob-birth" type="date" value="${esc(st.birthDate)}">
+        </div>
+        ${a.age!==null?`<div class="ob-context-note"><b>${a.age} años</b><span>${a.minor?"Ruta de desarrollo juvenil: BAYONA limitará recomendaciones adultas y pedirá revisión apropiada.":"Usaremos tu etapa como contexto, no como etiqueta."}</span></div>`:""}
+        <div class="ob-mini-title">CONTEXTO FISIOLÓGICO · OPCIONAL</div>
+        ${singleGrid("physiologySex",[
+          ["female","♀","Mujer"],
+          ["male","♂","Hombre"],
+          ["unspecified","—","Prefiero no indicarlo"],
+        ],st.physiologySex,"Contexto fisiológico")}
+        <p class="ob-privacy-line">Solo se usa cuando una diferencia fisiológica es relevante. No determina por sí sola tu entrenamiento.</p>
+      </div>
+      ${footer()}`;
+  }
 
-  if (st.step === 2) return `
-    ${dots()}
-    <h2>TU DISPONIBILIDAD</h2>
-    <div class="ob-sub">Tu plan se ajusta a tu tiempo y a tu material.</div>
-    <label id="lbl-avail">¿CUÁNTO PUEDES ENTRENAR?</label>
-    ${chipRow("availability", AVAIL, "lbl-avail")}
-    <label id="lbl-equip">¿QUÉ EQUIPAMIENTO TIENES?</label>
-    ${chipRow("equipment", EQUIP, "lbl-equip")}
-    <label id="lbl-duration">MINUTOS POR SESIÓN · ESTIMACIÓN</label>
-    ${chipRow("sessionMinutes", ["15", "30", "45", "60"], "lbl-duration")}
-    <div class="ob-sub">Después podrás activar tu diario de ciclo en MI RITMO. Es opcional y privado en este dispositivo.</div>
-    <button class="big" id="ob-next">CONTINUAR →</button>
-    <button class="big ob-back" id="ob-back">← ATRÁS</button>`;
+  if (st.step===5) {
+    const result=safetyResult();
+    return `
+      ${progress()}
+      <div class="ob-stage ob-safety-stage">
+        <div class="ob-kicker">ANTES DE CARGAR</div>
+        <h2>Primero, entrenar con criterio.</h2>
+        <p>Esto es un cribado de seguridad, no un diagnóstico. Responde SÍ solo si aplica actualmente o te lo ha indicado un profesional.</p>
+        <div class="ob-safety-list">
+          ${PAR_Q_ITEMS.map((item)=>`
+            <div class="ob-safety-row">
+              <span>${esc(item.q)}</span>
+              <div role="group" aria-label="${esc(item.q)}">
+                <button type="button" data-safety="${item.id}" data-value="false" class="${st.safety[item.id]===false?"on":""}" aria-pressed="${st.safety[item.id]===false}">NO</button>
+                <button type="button" data-safety="${item.id}" data-value="true" class="${st.safety[item.id]===true?"yes":""}" aria-pressed="${st.safety[item.id]===true}">SÍ</button>
+              </div>
+            </div>`).join("")}
+        </div>
+        <div class="ob-safety-result ${result.clearance}">
+          <b>${result.clearance==="cleared"?"Sin alertas detectadas en este cribado":result.clearance==="conditional"?"Hay algo que debemos adaptar":"Antes de intensidad, hace falta valoración profesional"}</b>
+          <span>${esc(result.note)}</span>
+        </div>
 
+        <details class="ob-health-details">
+          <summary><span>Contexto que quieres que tengamos en cuenta</span><small>OPCIONAL</small></summary>
+          <div class="ob-health-grid">
+            <label>Lesiones actuales
+              <textarea data-health="currentInjuries" maxlength="240" placeholder="Ej. esguince de tobillo en recuperación">${esc(st.healthDetails.currentInjuries)}</textarea>
+            </label>
+            <label>Dolor o molestia actual
+              <textarea data-health="currentPain" maxlength="240" placeholder="Dónde, cuándo aparece y qué lo empeora">${esc(st.healthDetails.currentPain)}</textarea>
+            </label>
+            <label>Condiciones médicas conocidas
+              <textarea data-health="conditions" maxlength="240" placeholder="Solo lo que ya conoces o te han diagnosticado">${esc(st.healthDetails.conditions)}</textarea>
+            </label>
+            <label>Medicación relevante declarada
+              <textarea data-health="medications" maxlength="240" placeholder="Opcional; no hacemos interpretación médica">${esc(st.healthDetails.medications)}</textarea>
+            </label>
+            <label>Restricciones de un profesional de salud
+              <textarea data-health="professionalRestrictions" maxlength="240" placeholder="Ej. evitar impacto durante 4 semanas">${esc(st.healthDetails.professionalRestrictions)}</textarea>
+            </label>
+            <label>Alergias o intolerancias conocidas
+              <textarea data-health="allergiesIntolerances" maxlength="240" placeholder="Para no proponer alimentos incompatibles">${esc(st.healthDetails.allergiesIntolerances)}</textarea>
+            </label>
+            ${st.physiologySex==="female"?`
+              <label>Embarazo / posparto · opcional
+                <select data-health-select="pregnancyPostpartum">
+                  <option value="none" ${st.healthDetails.pregnancyPostpartum==="none"?"selected":""}>No aplica</option>
+                  <option value="pregnant" ${st.healthDetails.pregnancyPostpartum==="pregnant"?"selected":""}>Embarazo</option>
+                  <option value="postpartum" ${st.healthDetails.pregnancyPostpartum==="postpartum"?"selected":""}>Posparto</option>
+                  <option value="unspecified" ${st.healthDetails.pregnancyPostpartum==="unspecified"?"selected":""}>Prefiero no indicarlo</option>
+                </select>
+              </label>`:""}
+          </div>
+          <p class="ob-privacy-line">Estos datos se guardan como contexto declarado por ti. BAYONA no los convierte en diagnósticos ni cambia una indicación médica.</p>
+        </details>
+      </div>
+      ${footer()}`;
+  }
+
+  if (st.step===6) return `
+    ${progress()}
+    <div class="ob-stage">
+      <div class="ob-kicker">QUIÉN TE ACOMPAÑA</div>
+      <h2>Elige el estilo de tu Coach.</h2>
+      <p>La ciencia no cambia. Cambia la forma de hablarte y guiarte.</p>
+      <div class="ob-coaches" role="group" aria-label="${esc(t("onboarding.coach.aria"))}">
+        ${COACHES.map((c)=>`
+          <button type="button" data-coach="${c.id}" class="${st.coachPersona===c.id?"on":""}" aria-pressed="${st.coachPersona===c.id}">
+            <span class="ob-coach-avatar">${c.initials}</span>
+            <span><small>${esc(c.role)}</small><strong>${esc(c.name)}</strong><em>${esc(c.copy)}</em></span>
+            <i>${st.coachPersona===c.id?"✓":"→"}</i>
+          </button>`).join("")}
+      </div>
+    </div>
+    ${footer()}`;
+
+  if (st.step===7) return `
+    ${progress()}
+    <div class="ob-stage">
+      <div class="ob-kicker">ACOMPAÑAMIENTO · OPCIONAL</div>
+      <h2>Empieza donde tenga sentido.</h2>
+      <p>Puedes indicar tu interés. Esta elección no contrata ni activa una membresía; confirmaremos contigo las condiciones.</p>
+      <div class="ob-plans" role="group" aria-label="${esc(t("onboarding.plan.aria"))}">
+        ${PLANS.map((id)=>{
+          const p=PLAN_META[id];
+          const price=id==="free"?"0 €":`≈ ${p.priceEur} € / mes`;
+          const bullets={
+            free:["Inicio y registro","Progreso básico"],
+            raiz:["Plan mensual","Seguimiento y comunidad"],
+            performance:["IA adaptativa","Analítica y planificación avanzada"],
+            elite:["Prioridad humana","Sesiones privadas según plan"],
+          }[id];
+          return `<button type="button" data-plan="${id}" class="${st.membershipPlan===id?"on":""}" aria-pressed="${st.membershipPlan===id}">
+            <span><small>${p.label}</small><strong>${price}</strong></span>
+            <em>${p.tagline}</em>
+            <i>${bullets.map((x)=>"✓ "+x).join(" · ")}</i>
+          </button>`;
+        }).join("")}
+      </div>
+    </div>
+    ${footer()}`;
+
+  const a=ageInfo();
+  const health=safetyResult();
+  const selectedGoals=[...st.goals, ...(st.customGoal.trim()?[st.customGoal.trim()]:[])];
+  const selectedPlaces=[...st.trainingPlaces, ...(st.customPlace.trim()?[st.customPlace.trim()]:[])];
   return `
-    ${dots()}
-    <h2>TU PLAN, TU CONTROL</h2>
-    <div class="ob-plan-summary"><b>${esc(st.name || "ATLETA")}</b><span>${esc(st.goal)} · ${esc(st.availability)}</span><span>${esc(st.equipment)} · ~${esc(st.sessionMinutes)} min</span></div>
-    <div class="ob-sub">Solo si TÚ quieres. Lo revocas en MÁS → Privacidad.</div>
-    <label class="ob-check"><input type="checkbox" id="ob-cv" ${st.consentVision ? "checked" : ""} />
-      <span><b>Cámara y movimiento:</b> cuenta tus reps y conduce tu personaje. <b>El vídeo NUNCA sale de tu dispositivo.</b></span></label>
-    <label class="ob-check"><input type="checkbox" id="ob-ch" ${st.consentHealth ? "checked" : ""} />
-      <span><b>Salud y bienestar:</b> Mapa de Salud (screening, nunca diagnóstico) con derivación profesional cuando toca.</span></label>
-    <button class="big" id="ob-done">EMPEZAR MI CAMINO ◈</button>
-    <button class="big ob-back" id="ob-back">← ATRÁS</button>`;
+    ${progress()}
+    <div class="ob-stage ob-finish">
+      <div class="ob-ready-mark">✓</div>
+      <div class="ob-kicker">TU PUNTO DE PARTIDA</div>
+      <h2>Ya tenemos suficiente para empezar.</h2>
+      <p>Podrás cambiarlo desde Perfil. Empieza con tu primera acción de hoy.</p>
+      ${!st.extended ? '<button class="ob-optional" id="ob-optional" type="button">PERSONALIZAR MÁS · OPCIONAL</button>' : ""}
+      <div class="ob-summary-v3">
+        <span><small>PRIORIDAD</small><b>${esc(GOAL_LABEL[st.goalPrimary]?.[1]||st.goalPrimary)}</b></span>
+        <span><small>SEMANA</small><b>${st.weeklyDays.length} día${st.weeklyDays.length===1?"":"s"} · ~${esc(st.sessionMinutes)} min</b></span>
+        <span><small>ENTORNO</small><b>${esc(selectedPlaces.slice(0,2).join(" · ")||"Por definir")}</b></span>
+        <span><small>COACH</small><b>${esc(COACHES.find((c)=>c.id===st.coachPersona)?.name||"Sebastián")}</b></span>
+        <span><small>INTERÉS</small><b>${esc(PLAN_META[st.membershipPlan]?.label||"FREE")}</b></span>
+        <span><small>SEGURIDAD</small><b>${health.clearance==="cleared"?"Sin alertas":health.clearance==="conditional"?"Adaptar":"Revisar antes"}</b></span>
+      </div>
+      ${a.minor?'<div class="ob-context-note"><b>Perfil juvenil</b><span>El sistema tratará la etapa de desarrollo como contexto específico y evitará aplicar reglas de adulto por defecto.</span></div>':""}
+      <div class="ob-finish-line"><span>${selectedGoals.length} objetivo${selectedGoals.length===1?"":"s"}</span><span>${selectedPlaces.length} entorno${selectedPlaces.length===1?"":"s"}</span><span>Tour guiado al entrar</span></div>
+    </div>
+    ${footer({done:true})}`;
+}
+
+function toggle(array,value) {
+  return array.includes(value)?array.filter((x)=>x!==value):[...array,value];
 }
 
 function render(box) {
-  box.innerHTML = view(); // plantilla con datos YA escapados
-  const q = (s) => box.querySelector(s);
-  box.querySelectorAll("[data-k]").forEach((b) => {
-    b.onclick = () => { st[b.dataset.k] = b.dataset.v; render(box); };
+  box.innerHTML=view();
+  const q=(s)=>box.querySelector(s);
+
+  box.querySelectorAll("[data-toggle]").forEach((button)=>{
+    button.onclick=()=>{
+      const key=button.dataset.toggle;
+      st[key]=toggle(st[key],button.dataset.v);
+      if (key==="goals") {
+        if (!st.goals.length) st.goals=["BIENESTAR Y ADHERENCIA"];
+        if (!st.goals.includes(st.goalPrimary)) st.goalPrimary=st.goals[0];
+      }
+      render(box);
+    };
   });
-  box.querySelectorAll("[data-skin]").forEach((b) => {
-    b.onclick = () => { st.skinIdx = +b.dataset.skin; render(box); applyAvatar(); };
+
+  box.querySelectorAll("[data-single]").forEach((button)=>{
+    button.onclick=()=>{st[button.dataset.single]=button.dataset.v;render(box);};
   });
-  const fi = q("#ob-face");
-  fi && (fi.onchange = async () => {
-    const f = fi.files && fi.files[0];
-    if (!f) return;
-    try {
-      const { face, skin } = await processFace(f);
-      st.face = face;
-      st.skinHex = skin;
-      q("#ob-face-ok").textContent = "Foto lista ✓";
-      applyAvatar();
-    } catch {
-      q("#ob-face-ok").textContent = "No se pudo procesar la imagen";
+
+  box.querySelectorAll("[data-day]").forEach((button)=>{
+    button.onclick=()=>{
+      st.weeklyDays=toggle(st.weeklyDays,button.dataset.day);
+      if (!st.weeklyDays.length) st.weeklyDays=[button.dataset.day];
+      render(box);
+    };
+  });
+
+  box.querySelectorAll("[data-window]").forEach((button)=>{
+    button.onclick=()=>{st.preferredWindows=toggle(st.preferredWindows,button.dataset.window);render(box);};
+  });
+
+  box.querySelectorAll("[data-difficult-day]").forEach((button)=>{
+    button.onclick=()=>{st.difficultDays=toggle(st.difficultDays,button.dataset.difficultDay);render(box);};
+  });
+
+  box.querySelectorAll("[data-minutes]").forEach((button)=>{
+    button.onclick=()=>{st.sessionMinutes=button.dataset.minutes;render(box);};
+  });
+
+  box.querySelectorAll("[data-safety]").forEach((button)=>{
+    button.onclick=()=>{st.safety[button.dataset.safety]=button.dataset.value==="true";render(box);};
+  });
+
+  box.querySelectorAll("[data-coach]").forEach((button)=>{
+    button.onclick=()=>{st.coachPersona=button.dataset.coach;render(box);};
+  });
+
+  box.querySelectorAll("[data-plan]").forEach((button)=>{
+    button.onclick=()=>{st.membershipPlan=button.dataset.plan;render(box);};
+  });
+
+  const name=q("#ob-name");
+  if (name) {
+    name.oninput=()=>{st.name=name.value;};
+    name.onkeydown=(event)=>{if(event.key==="Enter"){event.preventDefault();q("#ob-next")?.click();}};
+  }
+
+  const customGoal=q("#ob-custom-goal");
+  if (customGoal) customGoal.oninput=()=>{st.customGoal=customGoal.value;};
+  const primary=q("#ob-primary-goal");
+  if (primary) primary.onchange=()=>{st.goalPrimary=primary.value;};
+  const customPlace=q("#ob-custom-place");
+  if (customPlace) customPlace.oninput=()=>{st.customPlace=customPlace.value;};
+  const equipment=q("#ob-equipment");
+  if (equipment) equipment.oninput=()=>{st.equipmentText=equipment.value;};
+
+  box.querySelectorAll("[data-health]").forEach((field)=>{
+    field.oninput=()=>{st.healthDetails[field.dataset.health]=field.value;};
+  });
+  box.querySelectorAll("[data-health-select]").forEach((field)=>{
+    field.onchange=()=>{st.healthDetails[field.dataset.healthSelect]=field.value;};
+  });
+
+  const birth=q("#ob-birth");
+  if (birth) birth.onchange=()=>{st.birthDate=birth.value;render(box);};
+
+  q("#ob-next")&&(q("#ob-next").onclick=()=>{
+    if (st.step===0) st.name=q("#ob-name")?.value.trim()||"";
+    if (st.step===1) {
+      st.customGoal=q("#ob-custom-goal")?.value.trim()||st.customGoal;
+      st.goalPrimary=q("#ob-primary-goal")?.value||st.goalPrimary;
     }
-  });
-  const ca3 = q("#ob-ca3");
-  ca3 && (ca3.onchange = () => { st.consentAvatar3d = ca3.checked; });
-  const a3btn = q("#ob-a3d");
-  const a3ok = () => {
-    const s = q("#ob-a3d-ok");
-    if (s) s.textContent = st.avatar3d ? "Avatar 3D listo ✓" : "";
-  };
-  a3ok();
-  a3btn && (a3btn.onclick = async () => {
-    st.consentAvatar3d = q("#ob-ca3")?.checked || false;
-    if (!st.consentAvatar3d) {
-      a3btn.textContent = "MARCA EL PERMISO AVATAR 3D ↑";
-      setTimeout(() => { a3btn.textContent = "CREAR MI AVATAR 3D ◈"; }, 2200);
-      return;
+    if (st.step===2) {
+      st.customPlace=q("#ob-custom-place")?.value.trim()||st.customPlace;
+      st.equipmentText=q("#ob-equipment")?.value.trim()||st.equipmentText;
     }
-    a3btn.textContent = "ABRIENDO CREADOR…";
-    try {
-      const { openCreatorModal } = await import("./avatar3d.js");
-      setConsent("avatar_3d", true);
-      openCreatorModal({
-        onNeedConsent: () => q("#ob-ca3")?.checked || st.consentAvatar3d,
-        onExport: (desc) => {
-          st.avatar3d = desc;
-          a3ok();
-          applyAvatar3d();
-          import("./ui.js").then(({ toast }) =>
-            toast("AVATAR 3D LISTO", "Tu 3D entra contigo al DÍA 1", "gold"));
-        },
-      });
-    } catch {
-      const s = q("#ob-a3d-ok");
-      if (s) s.textContent = "Sin conexión al creador: sigues con tu foto";
-    }
-    a3btn.textContent = "CREAR MI AVATAR 3D ◈";
-  });
-  q("#ob-next") && (q("#ob-next").onclick = () => {
-    if (st.step === 0) st.name = q("#ob-name").value.trim();
-    st.step++;
+    st.step=steps()[Math.min(steps().length-1, steps().indexOf(st.step)+1)];
     render(box);
   });
-  q("#ob-fast") && (q("#ob-fast").onclick = () => completar(perfilRapido()));
-  q("#ob-back") && (q("#ob-back").onclick = () => { st.step--; render(box); }); // lo escrito se conserva
-  const nameInput = q("#ob-name");
-  nameInput && (nameInput.oninput = () => { st.name = nameInput.value; });
-  nameInput && (nameInput.onkeydown = (e) => {
-    if (e.key === "Enter") { e.preventDefault(); q("#ob-next")?.click(); } // teclado: Enter avanza
-  });
-  for (const [id,key] of [["#ob-cv","consentVision"],["#ob-ch","consentHealth"]]) { const input=q(id); if(input) input.onchange=()=>{ st[key]=input.checked; }; }
-  q("#ob-done") && (q("#ob-done").onclick = () => {
-    st.consentVision = q("#ob-cv").checked;
-    st.consentHealth = q("#ob-ch").checked;
-    if (st.consentVision) setConsent("vision", true);
-    if (st.consentHealth) setConsent("health", true);
-    if (st.consentAvatar3d) setConsent("avatar_3d", true);
+
+  q("#ob-back")&&(q("#ob-back").onclick=()=>{st.step=steps()[Math.max(0,steps().indexOf(st.step)-1)];render(box);});
+
+  q("#ob-optional")&&(q("#ob-optional").onclick=()=>{st.extended=true;st.step=4;render(box);});
+
+  q("#ob-done")&&(q("#ob-done").onclick=()=>{
+    const a=ageInfo();
+    const health=safetyResult();
+    const customGoals=st.customGoal.trim()?[st.customGoal.trim()]:[];
+    const customPlaces=st.customPlace.trim()?[st.customPlace.trim()]:[];
+    const profile=validateProfile({
+      name:st.name||"TÚ",
+      goalPrimary:st.goalPrimary,
+      goals:st.goals,
+      customGoals,
+      trainingPlaces:st.trainingPlaces,
+      customPlaces,
+      equipmentItems:st.equipmentText,
+      healthContext:st.healthDetails,
+      experience:st.experience,
+      availability:availabilityFromDays(st.weeklyDays),
+      equipment:legacyEquipmentFromPlaces([...st.trainingPlaces,...customPlaces]),
+      sessionMinutes:Number(st.sessionMinutes),
+      preferredSessionRange:[st.sessionMinutes],
+      weeklyAvailability:{days:st.weeklyDays,preferredWindows:st.preferredWindows,difficultDays:st.difficultDays},
+      birthDate:st.birthDate||null,
+      ageBand:a.ageBand,
+      developmentProfile:a.age===null?null:{age:a.age,minor:a.minor,requiresGuardianReview:a.minor},
+      physiologySex:st.physiologySex,
+      coachPersona:st.coachPersona,
+      membershipPlan:normalizePlan(S.data?.profile?.membershipPlan || "free"),
+      onboardingVersion:3,
+      onboardingCompletedAt:new Date().toISOString(),
+    });
     completar({
-      name: st.name || "ATLETA",
-      goal: st.goal,
-      experience: st.experience,
-      availability: st.availability,
-      equipment: st.equipment,
-      sessionMinutes: Number(st.sessionMinutes),
-      skin: st.skinIdx,
-      face: st.face,
-      skinHex: st.skinHex,
-      avatar3d: st.avatar3d || null,
-      consents: { vision: st.consentVision, health: st.consentHealth, avatar_3d: st.consentAvatar3d },
+      ...profile,
+      requestedMembershipPlan:st.membershipPlan,
+      healthScreening:{
+        clearance:health.clearance,
+        redFlags:health.redFlags,
+        ambers:health.ambers,
+        contextFlags:health.contextFlags||[],
+        nutritionFlags:health.nutritionFlags||[],
+        answers:{...st.safety},
+        screenedAt:new Date().toISOString(),
+      },
+      skin:0,face:null,skinHex:null,avatar3d:null,
+      consents:{vision:false,health:false,avatar_3d:false},
+      firstRunTour:{version:1,completed:false,skipped:false,step:0},
     });
   });
-  // foco visible en la acción primaria de cada paso (teclado y lector de pantalla)
-  const primario = q("#ob-next") || q("#ob-done");
-  primario && primario.focus({ preventScroll: true });
+
+  (q("#ob-name")||q(".ob-choice.on")||q("#ob-done")||q("#ob-next"))?.focus?.({preventScroll:true});
 }
 
-/** Cierra el onboarding y deja al usuario en una acción real (nunca en un vacío). */
 function completar(perfil) {
   S.onboard(perfil);
-  S.addXP(25, "discipline");
+  S.addXP(25,"discipline");
   document.getElementById("ob-layer")?.remove();
-  import("./ui.js").then(({ toast }) => {
-    toast("BIENVENIDO AL DÍA 1", `${perfil.name} · tu primera misión te espera · +25 XP`, "gold");
+
+  import("./ui.js").then(({toast})=>{
+    toast("TODO LISTO",perfil.name&&perfil.name!=="TÚ"?`Bienvenido, ${perfil.name}.`:"Tu día empieza aquí.","gold");
   });
-  // la primera acción realizable: entrenamiento de hoy (o flujo de recuperación)
-  import("./ui/shared.js").then(({ UI }) => {
-    setTimeout(() => {
-      const w = S.todayWorkout();
-      UI.actions.openTraining?.(w ? w.id : "mobility_flow");
-    }, 600);
+
+  import("./ui/shared.js").then(({openSection})=>{
+    setTimeout(()=>{
+      openSection("hoy");
+      window.dispatchEvent(new CustomEvent("bayona:first-run-tour-request",{detail:{version:1}}));
+    },180);
   });
 }
 
-/** Perfil honesto del camino rápido: valores por defecto y CERO consentimientos. */
 export function perfilRapido() {
   return {
-    name: "ATLETA",
-    goal: GOALS[0], experience: EXP[1], availability: AVAIL[1], equipment: EQUIP[1],
-    sessionMinutes: 30,
-    skin: 0, face: null, skinHex: null, avatar3d: null,
-    consents: { vision: false, health: false, avatar_3d: false },
+    name:"TÚ",
+    goal:"BIENESTAR Y ADHERENCIA",
+    goalPrimary:"BIENESTAR Y ADHERENCIA",
+    goals:["BIENESTAR Y ADHERENCIA"],
+    customGoals:[],
+    experience:EXPERIENCE[1],
+    availability:"3 DÍAS/SEMANA",
+    equipment:"MANCUERNAS/BANDAS",
+    trainingPlaces:["CASA · CON MATERIAL"],
+    customPlaces:[],
+    equipmentItems:[],
+    healthContext:{
+      currentInjuries:"",currentPain:"",conditions:"",medications:"",
+      professionalRestrictions:"",allergiesIntolerances:"",pregnancyPostpartum:"none",
+    },
+    weeklyAvailability:{days:["L","X","V"],preferredWindows:[],difficultDays:[]},
+    sessionMinutes:30,
+    preferredSessionRange:["30"],
+    coachPersona:"sebastian",
+    membershipPlan:"free",
+    onboardingVersion:3,
+    skin:0,face:null,skinHex:null,avatar3d:null,
+    consents:{vision:false,health:false,avatar_3d:false},
   };
 }
+export const G2_TOQUES_RAPIDO=null;
 
-/** G2: portada → primera acción real. 1 toque ENTRAR + 1 toque EMPEZAR YA. */
-export const G2_TOQUES_RAPIDO = 2;
-
-function applyAvatar() {
-  import("./ui/shared.js").then(({ UI }) => {
-    const av = UI.W?.avatar;
-    if (!av) return;
-    av.setSkin(st.skinHex || SKINS[st.skinIdx]);
-    if (st.face) av.setFace(st.face);
-  });
-}
-
-/** Vista previa del 3D en cuanto se exporta (si falla, el de la foto sigue). */
-function applyAvatar3d() {
-  import("./ui/shared.js").then(({ UI }) => {
-    if (!UI.W || !st.avatar3d) return;
-    import("./avatar3d.js").then(({ attachAvatar3d }) => attachAvatar3d(UI.W, st.avatar3d).catch(() => {}));
-  });
-}
-
-/** Procesa la foto localmente (redimensionada) para la cara del avatar. */
-async function processFace(file) {
-  const img = await new Promise((res, rej) => {
-    const im = new Image();
-    im.onload = () => res(im);
-    im.onerror = rej;
-    im.src = URL.createObjectURL(file);
-  });
-  const size = 128;
-  const cv = document.createElement("canvas");
-  cv.width = size; cv.height = size;
-  const cx = cv.getContext("2d");
-  const side = Math.min(img.width, img.height);
-  cx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
-  const face = cv.toDataURL("image/jpeg", 0.82);
-  // tono de piel: promedio del centro
-  const d = cx.getImageData(size / 2 - 8, size / 2 - 8, 16, 16).data;
-  let r = 0, g = 0, b = 0;
-  for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
-  const n = d.length / 4;
-  // MONO: tono de piel → gris de la misma luminosidad (paleta estricta)
-  const lum = Math.max(40, Math.min(235, Math.round((0.299 * r + 0.587 * g + 0.114 * b) / n)));
-  const skin = `rgb(${lum},${lum},${lum})`;
-  return { face, skin };
-}
-
-const css = `
-#ob-box .ob-eyebrow{font:600 9px/1.5 var(--mono);letter-spacing:.14em;color:var(--acc-2);margin-bottom:18px}
-#ob-box .ob-avatar-options{border-block:1px solid var(--hair);margin-top:18px;padding:8px 0}
-#ob-box .ob-avatar-options summary{font:600 10px/1.5 var(--sans);letter-spacing:.06em;cursor:pointer;padding:12px 0}
-#ob-box .ob-plan-summary{display:grid;gap:8px;padding:16px;border:1px solid var(--hair);border-radius:12px;margin:18px 0;font:400 12px/1.5 var(--sans)}
-#ob-box .ob-plan-summary b{font-size:16px}
-
-#ob-layer{position:fixed;inset:0;z-index:120;background:color-mix(in srgb, var(--paper) 58%, transparent);
-  -webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);
-  display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--sans)}
-#ob-box{background:color-mix(in srgb, var(--paper-2) 82%, transparent);border:1px solid var(--hair);
-  border-radius:22px;max-width:400px;width:100%;padding:26px 26px 22px;color:var(--ink);max-height:92vh;overflow:auto;
-  box-shadow:var(--shadow-lift);position:relative;animation:modalIn .7s var(--spring) both;
-  scrollbar-width:thin;scrollbar-color:var(--hair-strong) transparent}
-#ob-box::-webkit-scrollbar{width:4px}
-#ob-box::-webkit-scrollbar-thumb{background:var(--hair-strong);border-radius:4px}
-#ob-box::before{content:"";position:absolute;left:26px;right:26px;top:0;height:2px;background:var(--acc-2);border-radius:2px}
-#ob-box h2{margin:0 0 4px;font:700 19px/1.1 var(--display);letter-spacing:.01em;color:var(--ink)}
-#ob-box .ob-sub{font-family:var(--serif);font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin-bottom:14px}
-#ob-box .ob-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-#ob-box button{border:1px solid var(--hair-strong);border-radius:999px;background:transparent;color:var(--ink);
-  font:600 12px/1 var(--sans);letter-spacing:.08em;padding:11px 15px;cursor:pointer;
-  transition:transform .18s var(--spring),border-color .2s,box-shadow .25s}
-#ob-box button:hover{border-color:var(--acc-2);box-shadow:0 0 0 3px var(--acc-soft)}
-#ob-box button:active{transform:scale(.97)}
-#ob-box button.on{background:var(--acc-2);color:var(--acc-ink);border-color:var(--acc-2);font-weight:700}
-#ob-box button.big{width:100%;background:var(--acc-2);color:var(--acc-ink);padding:16px;font-size:13px;font-weight:700;min-height:56px;margin-top:18px;border-color:transparent;letter-spacing:.18em}
-#ob-box button.ob-fast{background:transparent;color:var(--ink-soft);border:1px solid var(--hair-strong);margin-top:10px;letter-spacing:.14em}
-#ob-box .ob-fast-note{font-family:var(--serif);font-size:11.5px;line-height:1.5;color:var(--ink-mute);margin-top:8px;text-align:center}
-#ob-box button:focus-visible,#ob-box input:focus-visible{outline:2px solid var(--acc-deep);outline-offset:2px}
-#ob-box button.ob-back{background:transparent;color:var(--ink-soft);border:1px solid var(--hair-strong)}
-#ob-box input[type=text],#ob-box input:not([type]){width:100%;padding:12px 14px;border:1px solid var(--hair-strong);border-radius:12px;background:var(--panel);color:var(--ink);
-  font:14px var(--sans);margin:6px 0;box-sizing:border-box}
-#ob-box label{font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--ink-mute);display:block;margin:16px 0 6px}
-#ob-box label.ob-file{display:inline-block;background:transparent;border:1px solid var(--hair-strong);border-radius:999px;padding:11px 15px;cursor:pointer;margin:0}
-#ob-box .ob-check{letter-spacing:normal;text-transform:none;font-weight:400;display:flex;gap:12px;align-items:flex-start;margin:14px 0 16px;font-family:var(--serif);font-size:13px;line-height:1.55;padding-bottom:2px}
-#ob-box .ob-check input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc-2);margin:0;flex:0 0 auto;cursor:pointer}
-#ob-dots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}
-#ob-dots i{width:22px;height:3px;border-radius:2px;background:var(--hair-strong);transition:all .3s var(--ease)}
-#ob-dots i.on{background:var(--acc-2);box-shadow:0 0 10px var(--acc-soft)}
+const css=`
+#ob-layer .ob-optional{padding:12px 0;margin:0 0 16px;border:0;background:transparent;color:#f4a261;text-decoration:underline;text-underline-offset:4px;min-height:44px;font:600 11px var(--sans);cursor:pointer}
+#ob-layer{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;background:rgba(4,5,6,.96);font-family:var(--sans)}
+#ob-box{width:min(650px,100%);max-height:calc(100dvh - 36px);min-height:min(720px,calc(100dvh - 36px));display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:22px;border:1px solid #292d30;border-radius:22px;background:#0b0d0e;color:#f3f1ec;overflow:hidden}
+.ob-top{display:flex;justify-content:space-between;gap:12px;color:#777f84;font:800 8px/1 var(--sans);letter-spacing:.16em}.ob-top span:first-child{color:#e0ddd7}
+.ob-progress{height:2px;margin-top:14px;background:#202427;overflow:hidden}.ob-progress i{display:block;height:100%;background:#ff6a00;transition:width .25s ease}
+.ob-stage{min-height:0;overflow:auto;padding:30px 8px 22px;scrollbar-width:thin}.ob-symbol{width:48px;height:48px;display:grid;place-items:center;margin-bottom:24px;border:1px solid #34393c;border-radius:14px;color:#ff7416;background:#111416;font-size:20px}
+.ob-kicker,.ob-mini-title{color:#ff7a1a;font:800 8px/1.3 var(--sans);letter-spacing:.16em}.ob-kicker{margin-bottom:10px}.ob-mini-title{margin:26px 0 10px;color:#777f84}
+#ob-box h2{max-width:560px;margin:0;color:#f5f3ee;font:650 clamp(28px,6vw,44px)/1 var(--serif);letter-spacing:-.04em}
+#ob-box p{max-width:520px;margin:12px 0 0;color:#8b9296;font:450 13px/1.55 var(--sans)}
+#ob-name,.ob-inline-field input,#ob-birth,#ob-primary-goal{width:100%;box-sizing:border-box;border:1px solid #2b3033;background:#0e1112;color:#f6f3ed;outline:none}
+#ob-name{margin-top:30px;padding:16px;border-width:0 0 1px;font:600 24px/1 var(--serif);background:transparent}
+#ob-name:focus,.ob-inline-field input:focus,#ob-birth:focus,#ob-primary-goal:focus{border-color:#ff6a00}
+.ob-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:24px}
+.ob-choice{min-height:74px;padding:12px;display:grid;grid-template-columns:30px 1fr;align-items:center;gap:10px;border:1px solid #293034;border-radius:10px;background:#0f1213;color:#e8e5df;text-align:left;cursor:pointer}
+.ob-choice:hover,.ob-choice:focus-visible{border-color:#80512f;outline:none}.ob-choice.on{border-color:#ff6a00;background:#17130f}
+.ob-choice-icon{display:grid;place-items:center;color:#ff7416;font:650 18px/1 var(--sans)}.ob-choice strong{display:block;color:inherit;font:650 12px/1.25 var(--sans)}
+.ob-inline-field{display:grid;gap:7px;margin-top:14px}.ob-inline-field label,.ob-select-label{color:#8b9296;font:700 9px/1.3 var(--sans);letter-spacing:.08em}
+.ob-inline-field input,#ob-birth,#ob-primary-goal{min-height:42px;padding:0 12px;border-radius:8px;font:550 13px var(--sans)}
+.ob-select-label{display:block;margin:16px 0 7px}#ob-primary-goal{appearance:auto}
+.ob-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:24px}.ob-days button,.ob-chips button{min-height:42px;border:1px solid #293034;border-radius:8px;background:#0f1213;color:#9ea5a9;cursor:pointer}.ob-days button.on,.ob-chips button.on{border-color:#ff6a00;color:#fff;background:#17130f}
+.ob-chips{display:flex;gap:8px;flex-wrap:wrap}.ob-chips button{padding:0 14px;font:650 11px var(--sans)}
+.ob-duration{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ob-duration button{min-height:62px;display:grid;place-items:center;border:1px solid #293034;border-radius:9px;background:#0f1213;color:#9ea5a9;cursor:pointer}.ob-duration button.on{border-color:#ff6a00;background:#17130f;color:#fff}.ob-duration b{font-size:20px;color:#ff7416}.ob-duration span{font-size:9px;text-transform:uppercase}
+.ob-context-note{display:grid;gap:4px;margin-top:14px;padding:12px;border:1px solid #2b3033;border-radius:9px;background:#101314}.ob-context-note b{font-size:12px}.ob-context-note span{color:#8b9296;font-size:11px;line-height:1.45}.ob-privacy-line{font-size:10px!important;color:#6f777b!important}
+.ob-safety-stage{padding-top:22px}.ob-safety-list{display:grid;gap:7px;margin-top:18px}.ob-safety-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #202427}.ob-safety-row>span{color:#d7d4ce;font:500 11px/1.4 var(--sans)}.ob-safety-row>div{display:flex;gap:4px}.ob-safety-row button{min-width:42px;height:30px;border:1px solid #30363a;border-radius:6px;background:#101314;color:#8d9599;font:750 9px var(--sans);cursor:pointer}.ob-safety-row button.on{border-color:#4b6a58;color:#8bd7aa}.ob-safety-row button.yes{border-color:#ff8a3d;color:#ff9e5c;background:#1b120d}
+.ob-safety-result{display:grid;gap:4px;margin-top:14px;padding:12px;border:1px solid #2e363a;border-radius:9px}.ob-safety-result b{font-size:11px}.ob-safety-result span{color:#8b9296;font-size:10px;line-height:1.45}.ob-safety-result.refer_required{border-color:#8c4039}.ob-safety-result.conditional{border-color:#8b6339}
+.ob-inline-field small{color:#697175;font:500 9px/1.4 var(--sans)}
+.ob-health-details{margin-top:12px;border:1px solid #293034;border-radius:10px;background:#0e1112;overflow:hidden}
+.ob-health-details summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;color:#d9d6d0;cursor:pointer;list-style:none;font:650 10px/1.3 var(--sans)}
+.ob-health-details summary::-webkit-details-marker{display:none}.ob-health-details summary small{color:#ff7a1a;font:800 7px/1 var(--sans);letter-spacing:.1em}
+.ob-health-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:12px;border-top:1px solid #22272a}
+.ob-health-grid label{display:grid;gap:6px;color:#8b9296;font:650 8px/1.3 var(--sans);letter-spacing:.04em}
+.ob-health-grid textarea,.ob-health-grid select{width:100%;box-sizing:border-box;border:1px solid #2b3033;border-radius:7px;background:#0b0e0f;color:#f2efe9;outline:none;font:500 10px/1.4 var(--sans)}
+.ob-health-grid textarea{min-height:68px;padding:9px;resize:vertical}.ob-health-grid select{min-height:38px;padding:0 9px}
+.ob-health-grid textarea:focus,.ob-health-grid select:focus{border-color:#ff6a00}
+.ob-health-details>.ob-privacy-line{padding:0 12px 12px}
+.ob-coaches{display:grid;gap:8px;margin-top:24px}.ob-coaches button{display:grid;grid-template-columns:50px 1fr 24px;align-items:center;gap:12px;padding:12px;border:1px solid #293034;border-radius:11px;background:#0f1213;color:#fff;text-align:left;cursor:pointer}.ob-coaches button.on{border-color:#ff6a00;background:#17130f}.ob-coach-avatar{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#1b1f22;color:#ff7416;font:800 12px var(--sans)}.ob-coaches small{display:block;color:#777f84;font:700 8px var(--sans);letter-spacing:.08em}.ob-coaches strong{display:block;margin-top:2px;font:700 14px var(--sans)}.ob-coaches em{display:block;margin-top:4px;color:#8b9296;font:400 10px/1.4 var(--sans);font-style:normal}.ob-coaches i{color:#ff7416;font-style:normal}
+.ob-plans{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:24px}.ob-plans button{min-height:118px;display:grid;gap:9px;padding:13px;border:1px solid #293034;border-radius:11px;background:#0f1213;color:#fff;text-align:left;cursor:pointer}.ob-plans button.on{border-color:#ff6a00;background:#17130f}.ob-plans button>span{display:flex;justify-content:space-between;gap:8px}.ob-plans small{color:#ff7a1a;font:800 9px var(--sans);letter-spacing:.08em}.ob-plans strong{font:700 12px var(--sans)}.ob-plans em{color:#d3d0ca;font:550 11px/1.4 var(--sans);font-style:normal}.ob-plans i{color:#777f84;font:500 9px/1.45 var(--sans);font-style:normal}
+.ob-ready-mark{width:54px;height:54px;display:grid;place-items:center;margin-bottom:22px;border-radius:50%;background:#ff6a00;color:#08090a;font-size:22px;font-weight:900}.ob-summary-v3{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;margin-top:24px;border:1px solid #252a2d;border-radius:10px;overflow:hidden;background:#252a2d}.ob-summary-v3 span{display:grid;gap:6px;padding:12px;background:#0e1011}.ob-summary-v3 small{color:#697175;font:750 7px var(--sans);letter-spacing:.1em}.ob-summary-v3 b{color:#ece9e3;font:650 11px/1.3 var(--sans)}.ob-finish-line{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ob-finish-line span{padding:6px 8px;border:1px solid #293034;border-radius:999px;color:#7f878b;font:650 8px var(--sans)}
+.ob-actions{display:grid;grid-template-columns:48px 1fr;gap:10px;align-items:center;padding-top:14px;border-top:1px solid #202427}.ob-actions>span{width:48px}.ob-back,.ob-primary{min-height:44px;border-radius:8px;cursor:pointer}.ob-back{border:1px solid #30363a;background:#0d0f10;color:#9ca3a6;font-size:16px}.ob-primary{border:1px solid #ff6a00;background:#ff6a00;color:#090909;font:850 9px var(--sans);letter-spacing:.12em}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+@media(max-width:620px){#ob-layer{padding:0;place-items:stretch}#ob-box{width:100%;min-height:100dvh;max-height:100dvh;border:0;border-radius:0;padding:17px 14px 14px}.ob-stage{padding:24px 2px 18px}#ob-box h2{font-size:clamp(29px,9vw,38px)}.ob-choice-grid{margin-top:20px}.ob-choice{min-height:64px;padding:10px}.ob-plans{grid-template-columns:1fr}.ob-plans button{min-height:94px}.ob-summary-v3{margin-top:18px}.ob-safety-row{grid-template-columns:1fr}.ob-safety-row>div{justify-content:flex-start}.ob-health-grid{grid-template-columns:1fr}}
 `;
 
-function boot(retries = 20) {
+function boot(retries=20) {
   if (document.getElementById("ob-layer")) return;
   if (!S.data) {
-    if (retries > 0) setTimeout(() => boot(retries - 1), 250); // state aún no arranca
+    if (retries>0) setTimeout(()=>boot(retries-1),250);
     return;
   }
   if (S.data.profile?.onboarded) return;
-  // el onboarding espera a que se cruce el ingreso cinematográfico
+  if (document.body.dataset.entryRole==="coach") return;
   if (!document.body.classList.contains("entered")) {
-    window.addEventListener("bayona:entered", () => boot(retries), { once: true });
+    window.addEventListener("bayona:entered",()=>boot(retries),{once:true});
     return;
   }
-  document.head.appendChild(el(`<style>${css}</style>`));
-  const layer = el(`<div id="ob-layer" role="dialog" aria-modal="true" aria-label="Bienvenida a BAYONA"><div id="ob-box"></div></div>`);
-  layer.addEventListener("keydown", (event) => {
-    if (event.key !== "Tab") return;
-    const controls = [...layer.querySelectorAll("button,input,select,summary,[tabindex]")].filter(n => !n.disabled && n.tabIndex >= 0 && n.getClientRects().length);
-    const first = controls[0], last = controls[controls.length-1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-    if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  if (document.body.dataset.entryRole==="coach") return;
+
+  try {
+    const intent = localStorage.getItem("bayona.plan.intent.v1");
+    if (intent) st.membershipPlan = normalizePlan(intent);
+  } catch { /* storage opcional */ }
+
+  if (!document.getElementById("ob-v3-style")) {
+    const style=el(`<style id="ob-v3-style">${css}</style>`);
+    document.head.appendChild(style);
+  }
+  const layer=el(`<div id="ob-layer" role="dialog" aria-modal="true" aria-label="${esc(t("onboarding.dialog.aria"))}"><div id="ob-box"></div></div>`);
+  layer.addEventListener("keydown",(event)=>{
+    if(event.key!=="Tab") return;
+    const controls=[...layer.querySelectorAll("button,input,select,[tabindex]")].filter((n)=>!n.disabled&&n.tabIndex>=0&&n.getClientRects().length);
+    const first=controls[0],last=controls[controls.length-1];
+    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+    if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
   });
   document.body.appendChild(layer);
   render(layer.querySelector("#ob-box"));
 }
 
-if (typeof document !== "undefined") {
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+if (typeof document!=="undefined") {
+  if (document.readyState==="loading") document.addEventListener("DOMContentLoaded",boot);
   else boot();
 }
 
-export { st as __obState, view as __obView };
+export { st as __obState, view as __obView, ageInfo as __obAgeInfo, safetyResult as __obSafetyResult };

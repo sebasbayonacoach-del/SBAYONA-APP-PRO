@@ -3,6 +3,8 @@
 // Las fotos son PRIVADAS por defecto: solo en tu dispositivo, sin publicación.
 // ============================================================
 import { S, todayKey } from "../state.js";
+import { LIFE_RANKS, rankProgress, xpForLevel } from "../game/ranks.js";
+import { lifeMissions } from "../game/missions.js";
 import { EXERCISES } from "../data.js";
 import { recoveryScore, project1RM, volumeStatus } from "../engine.js";
 import { isGranted, setConsent } from "../consents.js";
@@ -13,13 +15,15 @@ import {
 } from "../progreso.js";
 import { esc, fmtDate, fmtInt, t } from "../i18n.js";
 import {
-  UI, $, el, showModal, hideModal, toast, BUILDERS,
+  UI, $, el, elT, showModal, hideModal, toast, BUILDERS,
 } from "./shared.js";
 
 BUILDERS.progress = (body) => {
   body = body || $("#drawer-body");
   const d = S.data;
   body.textContent = "";
+  body.appendChild(lifeRankCard(d.xp));
+  body.appendChild(lifeAreasCard(d));
   body.appendChild(el("div", "sec-label", "TU ENTRENAMIENTO EN NÚMEROS"));
   const grid = el("div", "stat-grid");
   const L = S.level();
@@ -35,7 +39,6 @@ BUILDERS.progress = (body) => {
   });
   body.appendChild(grid);
 
-  medidasBlock(body);
   body.appendChild(el("div", "sec-label", "ANALÍTICA DE RENDIMIENTO"));
   body.appendChild(analyticsBlock());
 
@@ -75,8 +78,64 @@ BUILDERS.progress = (body) => {
   });
   body.appendChild(tl);
 
-  photosBlock(body);
 };
+
+function lifeAreasCard(data) {
+  const report = lifeMissions({ life: data.life, today: data.today, date: data.today.date });
+  const details = el("details", "life-areas-summary");
+  const summary = el("summary", "life-areas-summary-head");
+  summary.append(elT("strong", "", t("game.missions.title")));
+  summary.append(elT("span", "", t("game.missions.summary", {
+    done: report.done, total: report.total,
+  })));
+  details.append(summary);
+  for (const area of report.areas) {
+    const row = el("div", "life-areas-progress-row");
+    row.append(elT("span", "", area.short));
+    row.append(elT("small", "", area.claimed ? t("game.missions.claimed")
+      : area.done ? t(area.source === "tracked" ? "game.missions.tracked" : "game.missions.confirmed")
+        : t("game.missions.pending")));
+    details.append(row);
+  }
+  return details;
+}
+
+function lifeRankCard(totalXp) {
+  const rank = rankProgress(totalXp);
+  const card = el("section", `life-rank-card tier-${rank.current.tier}`);
+  const top = el("div", "life-rank-top");
+  const badge = el("div", "life-rank-badge", `<span aria-hidden="true">◇</span><small>${esc(rank.current.id.slice(-2))}</small>`);
+  const info = el("div", "life-rank-info");
+  info.append(elT("small", "life-rank-kicker", t("game.rank.kicker")));
+  info.append(elT("h3", "", rank.current.name));
+  info.append(elT("p", "", rank.next
+    ? t("game.rank.next", { name: rank.next.name, xp: fmtInt(rank.remaining) })
+    : t("game.rank.max")));
+  top.append(badge, info);
+  card.append(top);
+  const meter = el("div", "life-rank-meter");
+  meter.setAttribute("role", "progressbar");
+  meter.setAttribute("aria-valuemin", "0");
+  meter.setAttribute("aria-valuemax", "100");
+  meter.setAttribute("aria-valuenow", String(rank.percent));
+  meter.setAttribute("aria-label", t("game.rank.progressAria"));
+  meter.append(el("i", "", `<b style="width:${rank.percent}%"></b>`));
+  card.append(meter);
+  const details = el("details", "life-rank-details");
+  details.append(elT("summary", "", t("game.rank.all", { count: LIFE_RANKS.length })));
+  const list = el("ol", "life-rank-ladder");
+  for (const step of LIFE_RANKS) {
+    const reached = Number(totalXp || 0) >= xpForLevel(step.min);
+    const li = el("li", `${step.id === rank.current.id ? "is-current" : ""} ${reached ? "is-reached" : ""}`);
+    li.append(elT("span", "life-rank-step-badge", "◇"));
+    li.append(elT("strong", "", step.name));
+    li.append(elT("small", "", t("game.rank.level", { lvl: step.min })));
+    list.append(li);
+  }
+  details.append(list);
+  card.append(details);
+  return card;
+}
 
 // ---------------- ANALÍTICA ----------------
 function analyticsBlock() {
@@ -383,7 +442,7 @@ function datosBlock() {
     descargar(`bayona-mis-datos-${new Date().toISOString().slice(0, 10)}.json`, exportarDatos(S.exportAll()));
     toast("DATOS EXPORTADOS", "Copia JSON completa de todo lo registrado. Nada se queda fuera.");
   };
-  const b2 = el("button", "btn btn-danger btn-block", "BORRAR MI CUENTA");
+  const b2 = el("button", "btn btn-danger btn-block", "BORRAR DATOS DE ESTE DISPOSITIVO");
   b2.style.marginTop = "8px";
   b2.onclick = flujoBorrado;
   box.appendChild(b1);
@@ -393,13 +452,13 @@ function datosBlock() {
 
 function flujoBorrado() {
   showModal(`
-    <div class="cine-tag">BORRAR CUENTA</div>
-    <div class="cine-title" style="font-size:20px">¿BORRAR TODO?</div>
+    <div class="cine-tag">BORRADO LOCAL</div>
+    <div class="cine-title" style="font-size:20px">¿BORRAR LOS DATOS LOCALES?</div>
     <div class="sub">Se borran <b>tus datos de este dispositivo</b>: perfil, entrenos, medidas, fotos, diario y récords. No se puede deshacer.<br/>Antes de borrar se descarga un <b>acuse</b> con qué se borró y cuándo.</div>
     <label style="display:block;margin:10px 0">MOTIVO (OPCIONAL)<input id="del-motivo" type="text" maxlength="120" placeholder="por ejemplo: cambio de app" /></label>
     <div style="display:flex;gap:8px">
       <button class="btn grow" id="del-cancel">VOLVER</button>
-      <button class="btn btn-danger grow" id="del-ok">BORRAR MI CUENTA</button>
+      <button class="btn btn-danger grow" id="del-ok">BORRAR DATOS</button>
     </div>`, () => {
     $("#del-cancel").onclick = hideModal;
     $("#del-ok").onclick = () => {
@@ -410,7 +469,7 @@ function flujoBorrado() {
       UI.session = null;
       hideModal();
       BUILDERS.progress();
-      toast("CUENTA BORRADA", "Datos eliminados de este dispositivo. El acuse de borrado se ha descargado.");
+      toast("DATOS LOCALES BORRADOS", "La cuenta cloud no se ha eliminado. El acuse local se ha descargado.");
     };
   });
 }

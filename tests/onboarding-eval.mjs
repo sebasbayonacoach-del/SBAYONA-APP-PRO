@@ -1,82 +1,91 @@
-// onboarding-eval.mjs — regresión del ingreso/onboarding (P02, G2)
-// (node tests/onboarding-eval.mjs)
-// Sin navegador: el HTML del onboarding se renderiza en node (view() es puro)
-// y se comprueba el grafo de acciones: portada → primera acción real.
+// BAYONA · onboarding v3 contract
 import { readFileSync } from "node:fs";
-import { __obState, __obView, perfilRapido, G2_TOQUES_RAPIDO } from "../js/onboarding.js";
+import { __obState, __obView, perfilRapido, onboardingRoute, __obAgeInfo, __obSafetyResult } from "../js/onboarding.js";
+import { GOALS, TRAINING_PLACES } from "../js/personalization.js";
+import { PLANS } from "../js/entitlements.js";
 
-let pass = 0, fail = 0;
-const assert = (cond, name, extra = "") => {
-  if (cond) { pass++; console.log(`  ✅ ${name}`); }
-  else { fail++; console.log(`  ❌ ${name} ${extra}`); }
+let pass=0,fail=0;
+const assert=(cond,name,extra="")=>{
+  if(cond){pass++;console.log("  ✅ "+name);}
+  else{fail++;console.log("  ❌ "+name+" "+extra);}
 };
 
-console.log("\n🚪 ONBOARDING · EVAL DE INGRESO (G2) Y ACCESIBILIDAD\n");
+console.log("\n🚪 ONBOARDING v3 · CONOCER SIN INTERROGAR\n");
 
-const vista = (paso) => { __obState.step = paso; return __obView(); };
-const html = [0, 1, 2, 3].map(vista);
-const index = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const vista=(step)=>{__obState.step=step;return __obView();};
+const html=Array.from({length:9},(_,i)=>vista(i));
+const index=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+const src=readFileSync(new URL("../js/onboarding.js",import.meta.url),"utf8");
+const main=readFileSync(new URL("../js/main.js",import.meta.url),"utf8");
+const i18n=readFileSync(new URL("../js/i18n.js",import.meta.url),"utf8");
 
-// ── G2 · portada → primera acción real en ≤ 3 toques ─────────────────────
-{
-  // grafo de acciones: portada →(1) ENTRAR → paso 0 →(1) EMPEZAR YA → acción real
-  assert(index.includes('id="entry-go"'), "la portada tiene su único toque de entrada (entry-go)");
-  assert(html[0].includes('id="ob-fast"'), "el camino rápido está en el PRIMER paso (sin pasos previos)");
-  assert(G2_TOQUES_RAPIDO === 2 && G2_TOQUES_RAPIDO <= 3, `G2: camino rápido = ${G2_TOQUES_RAPIDO} toques (≤ 3)`);
-  assert(!/id="ob-name"[^>]*required/.test(html[0]) && !html[0].includes("required"),
-    "0 campos obligatorios en el camino rápido (proxy de los 30 s)");
-  assert(html[0].includes('id="ob-next"'), "el camino guiado sigue disponible (CONTINUAR)");
-}
+console.log("— entrada —");
+assert(index.includes("BAYONA · TU APP DE SALUD Y ENTRENAMIENTO"),"la entrada comunica salud + entrenamiento");
+assert(index.includes("01 · MI APP")&&index.includes("02 · COACH"),"la entrada separa MI APP y COACH");
+assert(!index.includes("01 · ATLETA"),"la persona no se etiqueta como atleta");
+assert(!i18n.includes('"one.entry.resumeAthlete": "CONTINUAR COMO ATLETA"'),"el acceso rápido tampoco llama atleta a la persona");
+assert(main.includes('rawName.toUpperCase() !== "TÚ"'),"el saludo no muestra Hola, TÚ");
+assert(main.includes('resume.hidden = !storedRole'),"acceso rápido solo con rol previo real");
 
-// ── recorrido guiado completo, paso a paso ───────────────────────────────
-{
-  assert(html[0].includes('id="ob-next"') && !html[0].includes('id="ob-back"'), "paso 0: avanza y sin retroceso (es el primero)");
-  for (const p of [1, 2]) {
-    assert(html[p].includes('id="ob-next"') && html[p].includes('id="ob-back"'), `paso ${p}: CONTINUAR + ATRÁS (lo escrito se conserva)`);
-  }
-  assert(html[3].includes('id="ob-done"') && html[3].includes('id="ob-back"'), "paso final: EMPEZAR MI CAMINO + ATRÁS");
-  assert(html.every((h) => h.includes('id="ob-dots"')), "los 4 pasos muestran su progreso");
-  assert(html.every((h) => h.includes("Paso ") && h.includes("de 4")), "progreso anunciado a lectores de pantalla (sr-only)");
-}
+console.log("\n— nueve pantallas —");
+assert(html.length===9,"nueve pantallas progresivas");
+assert(html.every((h)=>h.includes("Paso ")&&h.includes("de 6")),"progreso accesible del recorrido esencial");
+assert(html[0].includes('id="ob-name"')&&!html[0].includes("ob-choice-grid"),"1 · nombre");
+assert((html[1].match(/data-toggle="goals"/g)||[]).length===GOALS.length,"2 · todos los objetivos");
+assert(html[1].includes('id="ob-custom-goal"')&&html[1].includes('id="ob-primary-goal"'),"2 · objetivo escrito + prioridad principal");
+assert((html[2].match(/data-toggle="trainingPlaces"/g)||[]).length===TRAINING_PLACES.length,"3 · todos los entornos");
+assert(html[2].includes('id="ob-custom-place"'),"3 · entorno escrito");
+assert(html[2].includes('id="ob-equipment"'),"3 · material concreto opcional");
+assert(html[3].includes("TU SEMANA REAL")&&(html[3].match(/data-day=/g)||[]).length===7,"4 · semana real, siete días");
+assert((html[3].match(/data-difficult-day=/g)||[]).length===7,"4 · días difíciles separados de disponibilidad");
+assert((html[3].match(/data-minutes=/g)||[]).length===4,"4 · duración aproximada");
+assert(!html[3].includes("sesión ideal"),"se elimina la pregunta ambigua sesión ideal");
+assert(html[4].includes('id="ob-birth"')&&html[4].includes("CONTEXTO FISIOLÓGICO"),"5 · etapa + contexto fisiológico opcional");
+assert((html[5].match(/class="ob-safety-row"/g)||[]).length===7,"6 · screening de seguridad completo");
+assert(html[5].includes("no un diagnóstico"),"6 · declara límites clínicos");
+assert((html[5].match(/data-health="/g)||[]).length===6,"6 · contexto de salud declarado y opcional");
+assert(html[5].includes("no los convierte en diagnósticos"),"6 · texto libre no se interpreta clínicamente");
+assert((html[6].match(/data-coach=/g)||[]).length===3,"7 · tres estilos de Coach");
+assert(html[6].includes("Sebastián")&&html[6].includes("Mara")&&html[6].includes("Minimal"),"7 · Sebastián, Coach femenina y minimal");
+assert((html[7].match(/data-plan=/g)||[]).length===PLANS.length,"8 · cuatro membresías");
+assert(PLANS.every((plan)=>html[7].includes('data-plan="'+plan+'"')),"8 · FREE/RAÍZ/PERFORMANCE/ELITE tienen contrato");
+assert(html[8].includes("Ya tenemos suficiente para empezar.")&&html[8].includes('id="ob-done"'),"9 · resumen + entrada");
 
-// ── accesibilidad: labels, ARIA, foco y teclado ──────────────────────────
-{
-  assert(html[0].includes('for="ob-name"') && html[0].includes('id="ob-name"'), "el nombre tiene <label for> asociado");
-  assert((html[0].match(/aria-label="Tono de piel/g) || []).length === 6, "los 6 tonos de piel tienen nombre accesible");
-  assert(html[0].includes('aria-pressed="true"') || html[0].includes('aria-pressed="false"'), "tonos de piel con aria-pressed");
-  for (const p of [0, 1, 2]) {
-    assert(html[p].includes("aria-pressed="), `paso ${p}: los chips declaran su estado (aria-pressed)`);
-    assert(html[p].includes('role="group"') && html[p].includes("aria-labelledby="), `paso ${p}: chips agrupados y etiquetados`);
-  }
-  assert(!html[3].includes('<div class="ob-check">') && (html[3].match(/<label class="ob-check">/g) || []).length === 2,
-    "los permisos son <label>: hacer clic en el texto activa el checkbox");
-  assert(html[0].includes('<label class="ob-check">'), "permiso Avatar 3D también es <label>");
-  const src = readFileSync(new URL("../js/onboarding.js", import.meta.url), "utf8");
-  assert(src.includes("preventScroll: true") && src.includes(".focus("), "cada paso deja el foco en la acción primaria");
-  assert(src.includes('e.key === "Enter"'), "teclado: Enter en el nombre avanza de paso");
-  assert(src.includes('aria-modal="true"'), "el diálogo es modal declarado (aria-modal)");
-  assert(src.includes("focus-visible"), "foco visible estilizado (:focus-visible)");
-}
+console.log("\n— privacidad, seguridad y accesibilidad —");
+assert(src.includes('aria-modal="true"'),"diálogo modal");
+assert(src.includes('event.key==="Enter"'),"Enter avanza desde nombre");
+assert(src.includes("preventScroll:true"),"foco controlado por pantalla");
+assert(src.includes("scoreParQ"),"reutiliza el motor de screening existente");
+assert(!src.includes("Notification.requestPermission"),"onboarding no pide permisos del sistema");
+assert(!html.join("\n").includes("AVATAR 3D"),"avatar técnico fuera del onboarding");
+assert(!html.join("\n").includes('type="checkbox"'),"sin muro de consentimientos al inicio");
 
-// ── camino rápido honesto: valores por defecto, CERO consentimientos ─────
-{
-  const p = perfilRapido();
-  assert(p.name === "ATLETA" && p.goal === "FUERZA" && p.availability === "3 DÍAS/SEMANA", "perfil rápido con defaults declarados en el copy");
-  assert(p.consents.vision === false && p.consents.health === false && p.consents.avatar_3d === false,
-    "el camino rápido NO concede permisos (lo que no se ha pedido no se concede)");
-  assert(!p.face && !p.avatar3d, "sin foto ni avatar 3D inventados");
-  assert(html[0].includes("objetivo FUERZA") && html[0].includes("3 días/semana"), "el copy del camino rápido dice exactamente qué defaults aplica");
-}
+console.log("\n— datos v4 y compatibilidad —");
+assert(GOALS.length===9&&GOALS.includes("VOLVER A ENTRENAR")&&GOALS.includes("PREPARAR UNA PRUEBA"),"objetivos ampliados");
+assert(TRAINING_PLACES.length===10&&TRAINING_PLACES.includes("PISCINA")&&TRAINING_PLACES.includes("VIAJO MUCHO"),"entornos ampliados");
+const p=perfilRapido();
+assert(p.name==="TÚ"&&p.goalPrimary==="BIENESTAR Y ADHERENCIA","perfil compatible sin etiqueta atleta");
+assert(Array.isArray(p.goals)&&Array.isArray(p.trainingPlaces)&&p.weeklyAvailability.days.length===3,"perfil v4 conserva estructura rica");
+assert(Array.isArray(p.equipmentItems)&&p.healthContext?.pregnancyPostpartum==="none","perfil v4 incluye material y contexto de salud");
+assert(p.membershipPlan==="free"&&p.coachPersona==="sebastian","defaults de plan y Coach explícitos");
+assert(p.consents.vision===false&&p.consents.health===false&&p.consents.avatar_3d===false,"ningún permiso concedido por defecto");
 
-// ── sanitizado: el dato de usuario nunca se inyecta crudo ────────────────
-{
-  const guardado = __obState.name;
-  __obState.name = '<script>alert(1)</script>';
-  const h = vista(0);
-  assert(!h.includes("<script>"), "el nombre del usuario se escapa (sin HTML crudo)");
-  assert(h.includes("&lt;script&gt;"), "y se ve igual de honesto escapado");
-  __obState.name = guardado;
-}
+const oldBirth=__obState.birthDate;
+__obState.birthDate="2012-01-01";
+const age=__obAgeInfo();
+assert(age.minor===true&&age.ageBand==="adolescent","menor entra en ruta de desarrollo juvenil");
+__obState.birthDate=oldBirth;
+const safe=__obSafetyResult();
+assert(["cleared","conditional","refer_required"].includes(safe.clearance),"screening devuelve estado conocido");
 
-console.log(`\n📊 RESULTADO: ${pass} pass · ${fail} fail\n`);
-process.exit(fail ? 1 : 0);
+const saved=__obState.name;
+__obState.name='<script>alert(1)</script>';
+const escaped=vista(0);
+assert(!escaped.includes("<script>")&&escaped.includes("&lt;script&gt;"),"nombre escapado sin HTML crudo");
+__obState.name=saved;
+
+console.log("\n📊 RESULTADO: "+pass+" pass · "+fail+" fail\n");
+process.exit(fail?1:0);
+
+assert(onboardingRoute().join(",") === "0,1,2,3,5,8", "inicio esencial conserva preferencias y cribado antes de entrar");
+assert(onboardingRoute(true).includes(4) && onboardingRoute(true).includes(6) && onboardingRoute(true).includes(7), "personalización adicional conserva etapa, Coach e interés comercial");

@@ -102,7 +102,7 @@ console.log('\n📬 OUTBOX · COLA OFFLINE PERSISTENTE (SINCRO v10.1)\n');
   assert(!/STATE\.pending/.test(acc), 'el contador en memoria (se pierde al recargar) está retirado');
 
   assert(/sync\/outbox\.js/.test(sw), 'el service worker precachea el outbox');
-  assert(Number(sw.match(/bayona-shell-v(\d+)/)?.[1]) >= 22, 'cache del shell v22 o posterior');
+  assert(Number(sw.match(/bayona-shell-v(\d+)/)?.[1]) >= 58, 'precache v58 de integración');
   assert(/const MAX_MS/.test(obx) && /2 \*\* n/.test(obx), 'backoff exponencial vive en el outbox, no repartido');
 }
 
