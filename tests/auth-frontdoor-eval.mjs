@@ -146,6 +146,6 @@ check(/bayona-shell-v\d+/.test(sw) && sw.includes('"./js/ui/auth-gate.js"') && s
 check(sw.includes("./js/backup.js") && sw.includes("./js/progreso.js") && sw.includes("./js/shoot.js"), "PWA incluye dependencias de copias y progreso para el arranque offline");
 
 const gradle = readFileSync(resolve(root, "mobile/android/app/build.gradle"), "utf8");
-check(gradle.includes("versionCode 14") && gradle.includes('versionName "1.0.13-beta"'), "Android queda versionado como 1.0.13-beta");
+check(Number(gradle.match(/versionCode\s+(\d+)/)?.[1]) >= 33 && /^1\.0\.\d+-beta$/.test(gradle.match(/versionName\s+"([^"]+)"/)?.[1] || ""), "Android versionCode posterior a la beta instalada 32 y nombre válido");
 
 console.log("\n📊 RESULTADO: " + ok + " comprobaciones · 0 fallos\n");

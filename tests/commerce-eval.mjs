@@ -61,6 +61,6 @@ const pack = readFileSync(resolve(root, "mobile/pack-web.mjs"), "utf8");
 check(pack.includes("'trainingym'"), "la APK empaqueta también el catálogo PROPLAYER");
 check(!pack.includes("'vendor', 'docs', 'fonts'"), "la APK excluye documentación interna del paquete móvil");
 const gradle = readFileSync(resolve(root, "mobile/android/app/build.gradle"), "utf8");
-check(gradle.includes('versionCode 14') && gradle.includes('versionName "1.0.13-beta"'), "Android queda versionado como 1.0.13-beta");
+check(Number(gradle.match(/versionCode\s+(\d+)/)?.[1]) >= 33 && /^1\.0\.\d+-beta$/.test(gradle.match(/versionName\s+"([^"]+)"/)?.[1] || ""), "Android versionCode posterior a la beta instalada 32 y nombre válido");
 
 console.log(`\n📊 RESULTADO: ${ok} comprobaciones · 0 fallos\n`);

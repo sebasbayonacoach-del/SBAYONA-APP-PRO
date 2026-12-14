@@ -6283,30 +6283,32 @@ body[data-section="hoy"] .fit-bayona-fab{display:none}
 @media(max-width:600px){.tg-app-audit{padding:15px}.tg-app-audit-head{display:block}.tg-app-audit-lock{display:inline-block;margin-top:13px}.tg-app-audit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tg-app-audit-toolbar{align-items:stretch;flex-direction:column}.tg-app-audit-count{text-align:right}.tg-app-audit-row{grid-template-columns:45px minmax(0,1fr);gap:8px}.tg-app-audit-state{grid-column:2}.tg-app-audit-open{grid-column:2;justify-self:start}.tg-app-audit-pager{gap:5px}.tg-app-audit-pager button{padding:8px 10px}}
 
 /* ANDROID 16 SAFE AREA · Capacitor 8 SystemBars CSS insets.
-   Fallback to browser env() when opened as PWA. Keep system bars visible.
-   Never hide controls behind camera cutouts or navigation gestures. */
+   ONE v12 has a 52px header and navigation INSIDE #drawer. */
 :root {
   --bayona-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --bayona-safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --bayona-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --bayona-safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
 }
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   body.fitness-app #topbar {
     top: var(--bayona-safe-top);
-    padding-left: calc(20px + var(--bayona-safe-left));
-    padding-right: calc(20px + var(--bayona-safe-right));
+    height: var(--pro-top);
+    padding-left: calc(16px + var(--bayona-safe-left));
+    padding-right: calc(16px + var(--bayona-safe-right));
   }
-  body.fitness-app #drawer,
-  body.fitness-app #drawer.open,
-  body.fitness-app #drawer[data-section] {
-    top: calc(64px + var(--bayona-safe-top));
-    bottom: calc(72px + var(--bayona-safe-bottom));
+  /* Match ONE v12's higher specificity and push the complete drawer
+     below both the status bar and the BAYONA toolbar. */
+  body.fitness-app.one-athlete-mode #drawer,
+  body.fitness-app.one-athlete-mode #drawer.open,
+  body.fitness-app.one-athlete-mode #drawer[data-section],
+  body.fitness-app.one-coach-mode #drawer,
+  body.fitness-app.one-coach-mode #drawer.open,
+  body.fitness-app.one-coach-mode #drawer[data-section] {
+    top: calc(var(--pro-top) + var(--bayona-safe-top));
+    bottom: 0;
   }
   body.fitness-app #panel-nav {
-    bottom: 0;
-    height: calc(72px + var(--bayona-safe-bottom));
-    padding-bottom: calc(5px + var(--bayona-safe-bottom));
     padding-left: calc(8px + var(--bayona-safe-left));
     padding-right: calc(8px + var(--bayona-safe-right));
   }
