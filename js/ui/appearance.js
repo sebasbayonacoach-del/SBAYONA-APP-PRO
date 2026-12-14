@@ -9,6 +9,7 @@
 import { S } from "../state.js";
 import { processFace } from "../face.js";
 import { setConsent, isGranted } from "../consents.js";
+import { applyTheme, readTheme } from "../theme.js";
 import { UI, $, el, elT, toast, BUILDERS, TITLES, openSection, closeDrawer } from "./shared.js";
 
 const KEY = "bayona.appearance.v1";
@@ -20,7 +21,7 @@ export const THEMES = [
 
 const DEFAULTS = {
   theme: "naranja",
-  mode: "cine",         // CINE = blanco + naranja · NOCHE = negro + naranja
+  mode: "noche",        // noche / cine (día)
   font: "claude",       // firma tipográfica CLAUDE (Styrene B / Tiempos Text)
   density: "comoda",
   radius: "suave",
@@ -40,8 +41,9 @@ function load() {
   } catch (e) { /* almacenamiento no disponible */ }
   ap.theme = "naranja"; // paleta estricta: nunca se desvía
   ap.font = "claude";
-  // legado: marfil → cine · noche → noche
-  if (ap.mode === "marfil") ap.mode = "cine";
+  // Theme v1 es la fuente de verdad de luz. La apariencia conserva "cine/noche"
+  // porque el mundo 3D ya usa esos nombres.
+  ap.mode = readTheme() === "light" ? "cine" : "noche";
   return ap;
 }
 
@@ -55,6 +57,7 @@ export function applyAppearance() {
   const r = document.documentElement;
   r.dataset.theme = AP.theme;
   r.dataset.mode = AP.mode;
+  applyTheme(AP.mode === "cine" ? "light" : "dark", { root:r, persist:true });
   r.dataset.font = AP.font;
   r.dataset.density = AP.density;
   r.dataset.radius = AP.radius;
@@ -79,13 +82,15 @@ export function applyAppearance() {
 
 /** interruptor rápido CINE / NOCHE (HUD y portada) */
 export function setMode(mode) {
-  setAppearance({ mode: mode === "noche" ? "noche" : "cine" }, true);
+  const next = mode === "cine" ? "cine" : "noche";
+  setAppearance({ mode: next }, true);
 }
 
 export function getAppearance() { return { ...AP }; }
 
 export function setAppearance(patch, silent) {
-  AP = { ...AP, ...patch };
+  AP = { ...AP, ...patch, theme: "naranja" };
+  AP.mode = AP.mode === "cine" ? "cine" : "noche";
   save();
   applyAppearance();
   if (!silent) {
@@ -187,9 +192,9 @@ BUILDERS.appearance = (body) => {
   });
   body.appendChild(sw);
 
-  // ---------- LUZ (CINE = blanco · NOCHE = negro) ----------
-  options(body, "LUZ", "mode", [["cine", "CINE · BLANCO"], ["noche", "NOCHE · NEGRO"]],
-    "Luz actualizada.");
+  // ---------- FIRMA VISUAL FIJA ----------
+  options(body, "LUZ", "mode", [["noche", "NOCHE · NEGRO"]],
+    "BAYONA ONE mantiene negro + naranja en toda la experiencia.");
 
   // ---------- CRISTAL ----------
   options(body, "CRISTAL", "glass", [["on", "CRISTAL"], ["off", "PLANO"]],
@@ -284,8 +289,9 @@ BUILDERS.appearance = (body) => {
     back3d.type = "button";
     back3d.addEventListener("click", async () => {
       try {
-        const { detachAvatar3d } = await import("../avatar3d.js");
+        const { detachAvatar3d, deleteAvatarBytes } = await import("../avatar3d.js");
         detachAvatar3d(UI.W);
+        await deleteAvatarBytes(S.data.profile.avatar3d?.cacheKey);
       } catch { /* el de la foto ya estaba */ }
       S.data.profile.avatar3d = null;
       S.save();

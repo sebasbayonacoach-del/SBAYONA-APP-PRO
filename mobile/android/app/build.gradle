@@ -14,8 +14,8 @@ android {
         applicationId "app.bayona.fit"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 33
+        versionName "1.0.32-beta"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -34,6 +34,14 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // Optional side-by-side QA package. Never overwrite the owner's
+            // existing signed app or its local training data during a test.
+            if (project.findProperty("bayonaQaSideBySide") == "true") {
+                applicationIdSuffix ".qa"
+                versionNameSuffix "-qa"
+            }
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

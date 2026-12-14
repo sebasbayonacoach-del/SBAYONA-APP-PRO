@@ -15,6 +15,9 @@ const config: CapacitorConfig = {
     //   repeticiones y conducir tu personaje. El vídeo nunca sale de tu móvil."
   },
   plugins: {
+    // Android 16 enforces edge-to-edge. Capacitor injects actual system insets,
+    // including for WebViews whose CSS env(safe-area-inset-*) is unreliable.
+    SystemBars: { insetsHandling: 'css' },
     SplashScreen: { launchShowDuration: 800, backgroundColor: '#000000' },
   },
 };

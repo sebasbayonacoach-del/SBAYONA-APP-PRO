@@ -32,6 +32,11 @@ ok(html.includes('property="og:description"'), "og:description presente");
 ok(html.includes('property="og:image"'), "og:image presente");
 ok(html.includes('name="twitter:card"'), "twitter:card presente");
 ok(html.includes('lang="es"'), "html lang es");
+// Regresión modo Día: valor inicial claro y barra del navegador sincronizada
+// con el tema efectivo, sin eliminar el contraste nocturno.
+ok(html.includes("localStorage.getItem('bayona.theme.v1') || 'light'"), "modo Día predeterminado sin preferencia guardada");
+ok(html.includes('attributeFilter: [\'data-surface-theme\']'), "barra del navegador observa cambios de tema");
+ok(html.includes("surface === 'dark' ? '#050505' : '#f7f8fa'"), "barra del navegador conserva colores Día/Noche");
 ok(html.includes('id="luxe-landing"'), "#luxe-landing existe en el HTML");
 ok(html.includes("css/luxe.css"), "luxe.css enlazado");
 ok(
@@ -87,7 +92,7 @@ const clavesLuxe = [
   "luxe.plan.periodo", "luxe.plan.atleta.nombre", "luxe.plan.pro.nombre", "luxe.plan.centro.nombre",
   "luxe.faq1.q", "luxe.faq1.a", "luxe.faq2.q", "luxe.faq2.a",
   "luxe.faq3.q", "luxe.faq3.a", "luxe.faq4.q", "luxe.faq4.a",
-  "luxe.footer.marca", "luxe.footer.nota",
+  "luxe.footer.marca", "luxe.footer.nota", "luxe.load.loading", "luxe.load.error",
   "luxe.nav.features", "luxe.nav.planes", "luxe.nav.faq",
 ];
 clavesLuxe.forEach((k) => ok(i18n.includes(`"${k}"`), `clave ${k}`));
@@ -100,14 +105,14 @@ console.log("\n— landing-boot.js · decisiones —");
 
 ok(boot.includes("yaDentro"), "comprueba si el usuario ya entró");
 ok(boot.includes("bayona.save.v2"), "lee la partida para saber si onboarded");
-ok(boot.includes("l.remove()"), "usuario recurrente: sin landing (v9 intacta)");
+ok(boot.includes("removeLanding()") && boot.includes("loadApp()"), "usuario recurrente: sin landing y carga diferida del producto");
 ok(!boot.includes("S.init"), "no inicializa el estado (eso es main.js)");
 
 /* ---------- 6 · sw.js: precache v22 ---------- */
 const sw = readFileSync(join(root, "sw.js"), "utf8");
 console.log("\n— sw.js · precache —");
 
-ok(Number(sw.match(/bayona-shell-v(\d+)/)?.[1]) >= 22, "CACHE v22 o posterior");
+ok(Number(sw.match(/bayona-shell-v(\d+)/)?.[1]) >= 58, "CACHE v58 incluye integración familiar y descanso");
 ok(sw.includes('"./css/luxe.css"'), "luxe.css en SHELL");
 ok(sw.includes('"./js/ui/landing.js"'), "landing.js en SHELL");
 ok(sw.includes('"./js/ui/landing-boot.js"'), "landing-boot.js en SHELL");
@@ -121,7 +126,7 @@ ok(readFileSync(join(root, "robots.txt"), "utf8").includes("Allow: /"), "robots 
 
 const manifest = JSON.parse(readFileSync(join(root, "manifest.webmanifest"), "utf8"));
 ok(manifest.display === "standalone", "manifest standalone (instalable)");
-ok(manifest.background_color === "#080a0c", "manifest con fondo luxe");
+ok(manifest.background_color === "#f7f8fa" && manifest.theme_color === manifest.background_color, "manifest consistente con modo Día");
 ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3, "manifest con 3 iconos");
 
 /* ---------- resultado ---------- */

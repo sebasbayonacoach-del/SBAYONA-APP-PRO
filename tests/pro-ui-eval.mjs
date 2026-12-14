@@ -5,7 +5,7 @@
 // «Esta versión está muy fea» es una opinión subjetiva: si no se
 // convierte en reglas comprobables, vuelve a fea dos sprints después.
 // Estas aserciones fallan si alguien reintroduce un botón gigante, un
-// naranja, una sombra difusa o un título de 40 px.
+// un color ajeno a la marca, una sombra difusa o un título de 40 px.
 //
 // Y la otra mitad del encargo: que la IA pueda ASIGNAR una rutina y
 // que el atleta la vea con autor, fecha y nota.
@@ -58,22 +58,29 @@ function existeCss() {
 
 assert(css.length > 0, "css/pro.css existe");
 const hojas = [...index.matchAll(/<link[^>]+href="(css\/[^"]+)"/g)].map((m) => m[1].split("?")[0]);
-assert(hojas[hojas.length - 1] === "css/pro.css",
-  "pro.css es la ÚLTIMA hoja: es la que manda", hojas.join(" → "));
+// pro.css manda sobre el producto. Después solo pueden existir capas aisladas:
+// marca global y Front Door, cuyo selector raíz es #bayona-auth-gate.
+assert(hojas.slice(-3).join("|") === "css/pro.css|css/bayona-brand.css|css/auth.css",
+  "pro.css sigue siendo la última hoja de producto; encima solo marca + Front Door", hojas.join(" → "));
 const sw = leer("sw.js");
 assert(sw.includes("./css/pro.css"), "el service worker precachea pro.css (funciona sin red)");
 
 /* ============================================================
-   2 · NEUTRO: el naranja no puede volver
+   2 · FIRMA DE MARCA: negro + naranja BAYONA
    ============================================================ */
-console.log("— neutral, sin naranja —");
-const tokens = bloque(css, "body.fitness-app {");
-assert(/--fit-accent:\s*#15171c/i.test(tokens), "el acento es el tinta, no el naranja");
-assert(/--fit-bg:\s*#f6f6f7/i.test(tokens), "papel claro y neutro");
-assert(/--fit-line:\s*#e3e5e9/i.test(tokens), "filetes de 1 px en gris frío");
-assert(!/#ff6a00|#c74d00|#f38744/i.test(css),
-  "la capa PRO no contiene ningún naranja (ni en tokens, ni en estados)");
-assert(/--fit-accent:\s*#eef0f3/i.test(css), "el modo noche también es neutro");
+console.log("— firma negra + naranja —");
+assert(css.includes("BLACK / ORANGE SIGNATURE"),
+  "la capa PRO declara explícitamente la firma BAYONA BLACK / ORANGE");
+assert(/--fit-bg:\s*#050505/i.test(css),
+  "el fondo final de BAYONA ONE es negro profundo");
+assert(/--fit-surface:\s*#0d0e10/i.test(css),
+  "las superficies finales son grafito oscuro");
+assert(/--fit-accent:\s*#ff6a00/i.test(css),
+  "el acento final es naranja BAYONA");
+assert(/--orange:\s*#ff6a00/i.test(css),
+  "el alias naranja de la app apunta al naranja BAYONA");
+assert(/color-scheme:\s*dark/i.test(css),
+  "la interfaz final declara esquema oscuro");
 
 /* ============================================================
    3 · DENSE: el botón no vuelve a ser un ladrillo
@@ -104,7 +111,7 @@ assert(/text-transform:\s*capitalize/.test(css), "los títulos en mayúsculas pa
 const dt = bloque(css, "body.fitness-app #drawer-title {");
 const tamTitulo = Number((dt.match(/font:[^;]*?(\d+)px/) || [])[1]);
 assert(tamTitulo > 0 && tamTitulo <= 20, `el título del panel es de ${tamTitulo || "?"} px (máx. 20)`, dt);
-assert(!/clamp\(4\dpx|clamp\(5\dpx|clamp\([6-9]\dpx/.test(css), "no quedan titulares de 48 px o más");
+assert(!/body\.fitness-app #drawer-title[^}]*clamp\([4-9]\dpx/s.test(css), "los titulares de panel siguen compactos; el hero de entrada puede ser cinematográfico");
 const entrada = bloque(css, "body.fitness-app #entry .e-title {");
 const topePortada = Number((entrada.match(/font:[^;]*?(\d+)px/) || [])[1]);
 assert(topePortada > 0 && topePortada <= 40, `la portada arranca en ${topePortada || "?"} px (no 100)`, entrada);
@@ -208,13 +215,15 @@ for (const [elemento, propiedad, que] of DEBE_GANAR_PRO) {
 console.log("— la entrada: una acción y ya —");
 const splash = (index.match(/<div id="entry"[\s\S]*?<\/div>\s*<!--/)?.[0]) || index;
 assert(!/e-modes|class="e-mode"/.test(index), "la portada ya no ofrece el selector de luz");
-assert(/id="entry-go"/.test(index), "la portada tiene su única acción: ENTRAR");
-assert((splash.match(/<button/g) || []).length === 1, "la portada tiene UN botón, no una fila de opciones");
+assert(/id="entry-go"/.test(index) && /id="entry-coach"/.test(index), "la portada separa acceso AFILIADO y COACH");
+assert((index.match(/data-entry-role=/g) || []).length === 2, "la portada tiene exactamente dos accesos de rol: afiliado y coach");
 assert(/js\/ui\/appearance\.js/.test(leer("js/main.js")) === false,
   "main.js ya no arrastra el interruptor de la portada (vive en Apariencia y el HUD)");
 const apariencia = leer("js/ui/appearance.js");
-assert(/CINE . BLANCO|"cine"/.test(apariencia) && /noche/.test(apariencia),
-  "el cambio de luz sigue disponible donde se decide: Apariencia");
+assert(/mode:\s*"noche"/.test(apariencia) && /NOCHE · NEGRO/.test(apariencia),
+  "BAYONA ONE fija NOCHE · NEGRO como firma visual única");
+assert(!/CINE · BLANCO/.test(apariencia),
+  "Apariencia ya no ofrece el modo blanco en BAYONA ONE");
 
 /* ============================================================
    9 · NO ROMPE LA CAPA ANTERIOR

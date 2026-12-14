@@ -98,7 +98,15 @@ body.fitness-app :focus-visible {
 
 /* la app se lee en un solo cuerpo, sin escala por sección */
 body.fitness-app #drawer-body { font: 400 14px/1.55 var(--sans); }
-body.fitness-app h1, body.fitness-app h2, body.fitness-app h3, body.fitness-app h4 { letter-spacing: -.01em; }
+/* La app se lee en un solo cuerpo, sin escala por sección.
+   Se EXCLUYE la landing pública (.luxe-activo): sus titulares son display y
+   llevan su propio tracking (hero -0.04em, nombres de plan 0.1em). Con esta
+   regla, de especificidad (0,1,2) contra (0,1,1) de luxe.css, se los pisaba
+   a todos y el hero se leía suelto. */
+body.fitness-app:not(.luxe-activo) h1,
+body.fitness-app:not(.luxe-activo) h2,
+body.fitness-app:not(.luxe-activo) h3,
+body.fitness-app:not(.luxe-activo) h4 { letter-spacing: -.01em; }
 
 /* ============================================================
    3 · TEXTOS: CAJA ORACIONARIA
@@ -1072,4 +1080,5248 @@ body.fitness-app .cmd-atajos .kv .v { display: inline-flex; gap: 3px; justify-co
 @media print {
   body.fitness-app #panel-nav, body.fitness-app #topbar, body.fitness-app #scene-wrap { display: none !important; }
   body.fitness-app #drawer { position: static; inset: auto; width: auto; }
+}
+
+
+/* ============================================================
+   24 · BAYONA ONE v11 — SISTEMA VISUAL UNIFICADO
+   ------------------------------------------------------------
+   ATLETA: claro, espacial, avatar-first.
+   COACH: oscuro, editorial, command-center.
+   Esta capa vive dentro de PRO para mantener una sola cascada.
+   ============================================================ */
+body.fitness-app {
+  --one-copper: #b97949;
+  --one-copper-soft: #f0d8c5;
+  --one-coach-bg: #0a0d0f;
+  --one-coach-surface: #111619;
+  --one-coach-surface-2: #171d20;
+  --one-coach-line: #273035;
+  --one-coach-ink: #f1eee9;
+  --one-coach-muted: #8f9a9f;
+  --one-max: 1180px;
+}
+
+/* ---------- shell / branding ---------- */
+body.fitness-app .one-edition {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  margin-left: 7px;
+  padding: 0 6px;
+  border: 1px solid var(--fit-line);
+  border-radius: 999px;
+  color: var(--fit-muted);
+  font: 650 8.5px/1 var(--sans);
+  letter-spacing: .12em;
+  white-space: nowrap;
+}
+body.fitness-app .one-context-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 30px;
+  padding: 2px;
+  border: 1px solid var(--fit-line);
+  border-radius: 6px;
+  background: var(--fit-bg);
+}
+body.fitness-app .one-context-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fit-muted);
+  font: 650 9px/1 var(--sans);
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+body.fitness-app .one-context-btn svg { width: 13px; height: 13px; }
+body.fitness-app .one-context-btn.active {
+  background: var(--fit-surface);
+  color: var(--fit-ink);
+}
+body.fitness-app .one-coach-launch {
+  margin-top: auto;
+  border-top: 1px solid var(--fit-line);
+  border-radius: 0 !important;
+}
+body.fitness-app .one-coach-launch::after {
+  content: "PRO";
+  margin-left: auto;
+  color: var(--one-copper);
+  font: 700 8px/1 var(--mono);
+  letter-spacing: .08em;
+}
+
+/* ---------- athlete refinement ---------- */
+body.fitness-app.one-athlete-mode #drawer {
+  background: var(--fit-bg);
+}
+body.fitness-app.one-athlete-mode .fit-welcome {
+  border-bottom: 0;
+  padding: 6px 0 24px;
+}
+body.fitness-app.one-athlete-mode .fit-welcome h3 {
+  max-width: 11ch;
+  font: 600 clamp(28px, 4vw, 48px)/.98 var(--serif);
+  letter-spacing: -.045em;
+  text-transform: none;
+}
+body.fitness-app.one-athlete-mode .fit-welcome p {
+  color: var(--one-copper);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+body.fitness-app.one-athlete-mode .fit-welcome > div > span {
+  display: block;
+  max-width: 34ch;
+  margin-top: 10px;
+  color: var(--fit-muted);
+  font-size: 13px;
+}
+body.fitness-app.one-athlete-mode .fit-session-card {
+  position: relative;
+  overflow: hidden;
+  border-color: #1f2329;
+  background: var(--fit-dark);
+  color: #f4f2ed;
+  padding: 22px;
+  border-radius: 10px;
+}
+body.fitness-app.one-athlete-mode .fit-session-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--one-copper);
+}
+body.fitness-app.one-athlete-mode .fit-session-card h3 {
+  color: #fffaf4;
+  font-size: 23px;
+  letter-spacing: -.035em;
+}
+body.fitness-app.one-athlete-mode .fit-session-card p,
+body.fitness-app.one-athlete-mode .fit-session-card .fit-session-meta {
+  color: #aeb4b7;
+}
+body.fitness-app.one-athlete-mode .fit-session-card .fit-eyebrow {
+  color: #d6a378;
+}
+body.fitness-app.one-athlete-mode .fit-session-card .btn-primary {
+  background: #f5f0e9;
+  color: #15171c;
+  border-color: #f5f0e9;
+}
+body.fitness-app.one-athlete-mode .fit-route {
+  border-radius: 8px;
+  transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+body.fitness-app.one-athlete-mode .fit-route:hover {
+  transform: translateX(2px);
+  border-color: #c9aa91;
+  background: color-mix(in srgb, var(--one-copper) 4%, var(--fit-surface));
+}
+
+/* ---------- COACH MODE: different product surface, same app ---------- */
+body.fitness-app.one-coach-mode {
+  --fit-bg: var(--one-coach-bg);
+  --fit-surface: var(--one-coach-surface);
+  --fit-ink: var(--one-coach-ink);
+  --fit-muted: var(--one-coach-muted);
+  --fit-line: var(--one-coach-line);
+  --hair: var(--one-coach-line);
+  --hair-strong: #3b484e;
+  --fit-dark: #07090a;
+  --acc-ink: #0a0d0f;
+}
+body.fitness-app.one-coach-mode #topbar,
+body.fitness-app.one-coach-mode #panel-nav,
+body.fitness-app.one-coach-mode #drawer {
+  background: var(--one-coach-bg);
+}
+body.fitness-app.one-coach-mode #topbar {
+  border-bottom-color: var(--one-coach-line);
+}
+body.fitness-app.one-coach-mode .one-edition {
+  border-color: #4e3829;
+  color: #dca679;
+  background: #1c1511;
+}
+body.fitness-app.one-coach-mode .one-context-switch {
+  background: #0d1113;
+  border-color: #2c3438;
+}
+body.fitness-app.one-coach-mode .one-context-btn.active {
+  background: #252b2e;
+  color: #fff7ef;
+}
+body.fitness-app.one-coach-mode #panel-nav .rail-btn.active::before {
+  background: var(--one-copper);
+}
+body.fitness-app.one-coach-mode #panel-nav .rail-btn.active {
+  color: #fff6ef;
+}
+body.fitness-app.one-coach-mode #scene-wrap {
+  background: #0a0d0f !important;
+}
+body.fitness-app.one-coach-mode #scene-vignette {
+  opacity: .72;
+}
+
+/* escritorio: Coach Studio necesita anchura de trabajo */
+body.fitness-app.one-coach-mode.dash-pc {
+  --dash-panel: clamp(720px, 58vw, 1050px);
+}
+body.fitness-app.one-coach-mode.dash-pc #drawer {
+  border-left-color: #283135;
+}
+body.fitness-app.one-coach-mode.dash-pc #drawer-body {
+  padding: 16px 30px 58px;
+}
+body.fitness-app.one-coach-mode.dash-pc .drawer-head {
+  padding: 20px 30px 8px;
+}
+body.fitness-app.one-coach-mode #drawer-title {
+  color: #f5f1eb;
+}
+body.fitness-app.one-coach-mode #panel-foot {
+  border-top-color: #252d31;
+}
+
+/* ---------- Coach Studio primitives ---------- */
+body.fitness-app .one-coach-body {
+  display: grid;
+  gap: 18px;
+  max-width: var(--one-max);
+  margin: 0 auto;
+}
+body.fitness-app .one-kicker {
+  display: block;
+  color: var(--one-copper);
+  font: 720 8.5px/1.4 var(--sans);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+body.fitness-app .one-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--fit-line);
+  border-radius: 999px;
+  color: var(--fit-muted);
+  font: 700 8.5px/1 var(--sans);
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+body.fitness-app .one-tag.copper {
+  color: #e4b087;
+  border-color: #65462f;
+  background: #1b1410;
+}
+body.fitness-app .one-tag.ok {
+  color: #83d3aa;
+  border-color: #315844;
+  background: #0c1812;
+}
+body.fitness-app .one-tag.warn {
+  color: #e3bf7b;
+  border-color: #5f5030;
+  background: #1b180e;
+}
+body.fitness-app .one-tag.danger {
+  color: #ef938a;
+  border-color: #673731;
+  background: #1e100f;
+}
+
+/* ---------- hero ---------- */
+body.fitness-app .one-coach-hero {
+  display: grid;
+  grid-template-columns: minmax(0,1.65fr) minmax(190px,.55fr);
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid #2a3337;
+  border-radius: 12px;
+  background: #0e1214;
+}
+body.fitness-app .one-coach-hero-copy h3 {
+  margin: 8px 0 10px;
+  max-width: 13ch;
+  color: #f7f3ed;
+  font: 620 clamp(31px, 4vw, 48px)/.96 var(--serif);
+  letter-spacing: -.045em;
+  text-transform: none;
+}
+body.fitness-app .one-coach-hero-copy p {
+  max-width: 58ch;
+  margin: 0;
+  color: #9da7aa;
+  font-size: 12px;
+  line-height: 1.65;
+}
+body.fitness-app .one-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 20px;
+}
+body.fitness-app .one-action {
+  min-height: 31px;
+  padding: 0 11px;
+  border: 1px solid #303a3e;
+  border-radius: 5px;
+  background: #121719;
+  color: #dfe3df;
+  font: 700 9px/1 var(--sans);
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+body.fitness-app .one-action:hover {
+  border-color: #715138;
+  color: #f4c49c;
+}
+body.fitness-app .one-action.primary {
+  background: #d5a077;
+  border-color: #d5a077;
+  color: #16120f;
+}
+body.fitness-app .one-coach-pulse {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 18px;
+  border-left: 1px solid #2a3337;
+}
+body.fitness-app .one-coach-pulse > strong {
+  margin-top: auto;
+  color: #f7f2ec;
+  font: 680 clamp(32px, 5vw, 46px)/1 var(--sans);
+  letter-spacing: -.065em;
+  font-variant-numeric: tabular-nums;
+}
+body.fitness-app .one-coach-pulse > small {
+  color: #7f8c90;
+  font-size: 10px;
+}
+
+/* ---------- metrics ---------- */
+body.fitness-app .one-metrics,
+body.fitness-app .one-profile-kpis,
+body.fitness-app .one-macro-now {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 1px;
+  border: 1px solid #293236;
+  background: #293236;
+  border-radius: 9px;
+  overflow: hidden;
+}
+body.fitness-app .one-metric {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 15px 16px;
+  background: #101517;
+}
+body.fitness-app .one-metric-label,
+body.fitness-app .one-data-tile > span {
+  color: #78868b;
+  font: 700 8px/1.3 var(--sans);
+  letter-spacing: .11em;
+}
+body.fitness-app .one-metric-value {
+  margin-top: 9px;
+  color: #f1ede7;
+  font: 650 22px/1 var(--sans);
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+body.fitness-app .one-metric-note {
+  margin-top: 5px;
+  color: #778286;
+  font-size: 9.5px;
+}
+
+/* ---------- section header ---------- */
+body.fitness-app .one-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+body.fitness-app .one-section-head h4 {
+  margin: 4px 0 0;
+  color: #f3eee8;
+  font: 620 18px/1.15 var(--sans);
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+
+/* ---------- CORE board ---------- */
+body.fitness-app .one-core-board,
+body.fitness-app .one-roster,
+body.fitness-app .one-macro-preview,
+body.fitness-app .one-profile-panel,
+body.fitness-app .one-week-editor {
+  border: 1px solid #293236;
+  border-radius: 10px;
+  background: #101416;
+  padding: 18px;
+}
+body.fitness-app .one-priority-list {
+  border-top: 1px solid #273034;
+}
+body.fitness-app .one-priority {
+  display: grid;
+  grid-template-columns: 36px minmax(0,1fr);
+  gap: 10px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid #232b2f;
+}
+body.fitness-app .one-priority-index {
+  color: #b87c4e;
+  font: 700 9px/1.6 var(--mono);
+}
+body.fitness-app .one-priority p {
+  margin: 0;
+  color: #cfd5d2;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+body.fitness-app .one-disclaimer,
+body.fitness-app .one-footnote {
+  display: block;
+  margin-top: 12px;
+  color: #657378;
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+
+/* ---------- roster ---------- */
+body.fitness-app .one-roster {
+  padding: 0;
+  overflow: hidden;
+}
+body.fitness-app .one-roster .one-section-head {
+  padding: 18px 18px 13px;
+  margin: 0;
+}
+body.fitness-app .one-roster-labels,
+body.fitness-app .one-client-row {
+  display: grid;
+  grid-template-columns: minmax(150px,1.25fr) minmax(125px,1fr) minmax(85px,.72fr) minmax(85px,.72fr) minmax(100px,.75fr) 68px;
+  gap: 12px;
+  align-items: center;
+}
+body.fitness-app .one-roster-labels {
+  padding: 8px 14px;
+  border-top: 1px solid #273034;
+  border-bottom: 1px solid #273034;
+  background: #0c1012;
+}
+body.fitness-app .one-roster-labels span {
+  color: #626f74;
+  font: 700 7.5px/1 var(--sans);
+  letter-spacing: .1em;
+}
+body.fitness-app .one-client-row {
+  min-height: 70px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #232b2f;
+  transition: background 120ms ease;
+}
+body.fitness-app .one-client-row:last-child { border-bottom: 0; }
+body.fitness-app .one-client-row:hover { background: #141a1d; }
+body.fitness-app .one-client-id {
+  display: grid;
+  grid-template-columns: 44px minmax(0,1fr);
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+body.fitness-app .one-client-time {
+  color: #d99d6f;
+  font: 650 10px/1 var(--mono);
+}
+body.fitness-app .one-client-id strong,
+body.fitness-app .one-client-session strong {
+  display: block;
+  overflow: hidden;
+  color: #e8e6e1;
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.fitness-app .one-client-id small,
+body.fitness-app .one-client-session small {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  color: #718087;
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.fitness-app .one-client-score span {
+  display: block;
+  color: #68757a;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+body.fitness-app .one-client-score strong {
+  display: block;
+  margin: 4px 0 7px;
+  color: #dde1de;
+  font: 650 12px/1 var(--mono);
+}
+body.fitness-app .one-client-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+body.fitness-app .one-row-open {
+  min-height: 28px;
+  padding: 0 7px;
+  border: 1px solid #334044;
+  border-radius: 4px;
+  background: transparent;
+  color: #9fabaf;
+  font: 700 8px/1 var(--sans);
+  cursor: pointer;
+}
+body.fitness-app .one-row-open:hover {
+  border-color: #815a3c;
+  color: #e4ad81;
+}
+
+/* ---------- thin progress ---------- */
+body.fitness-app .one-progress {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #252d31;
+}
+body.fitness-app .one-progress i {
+  display: block;
+  height: 100%;
+  background: #a7b0b0;
+}
+body.fitness-app .one-progress.ok i { background: #58a67d; }
+body.fitness-app .one-progress.warn i { background: #bd9752; }
+body.fitness-app .one-progress.danger i { background: #c96a62; }
+
+/* ---------- macro timeline ---------- */
+body.fitness-app .one-phase-rail {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 7px;
+}
+body.fitness-app .one-phase {
+  min-width: 0;
+  padding: 13px 12px;
+  border: 1px solid #283135;
+  border-radius: 7px;
+  background: #0d1113;
+}
+body.fitness-app .one-phase span {
+  display: block;
+  color: #637075;
+  font: 700 7px/1 var(--sans);
+  letter-spacing: .1em;
+}
+body.fitness-app .one-phase strong {
+  display: block;
+  margin-top: 8px;
+  overflow: hidden;
+  color: #c5ceca;
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.fitness-app .one-phase small {
+  display: block;
+  margin-top: 5px;
+  color: #667277;
+  font-size: 8.5px;
+}
+body.fitness-app .one-phase.actual {
+  border-color: #7b5539;
+  background: #18120f;
+}
+body.fitness-app .one-phase.actual span,
+body.fitness-app .one-phase.actual strong { color: #e2b28d; }
+body.fitness-app .one-phase.pasada { opacity: .57; }
+body.fitness-app .one-macro-now {
+  grid-template-columns: 1.7fr .65fr .65fr;
+  margin-top: 10px;
+}
+
+/* ---------- client profile ---------- */
+body.fitness-app .one-back {
+  justify-self: start;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #89979c;
+  font: 700 8px/1 var(--sans);
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+body.fitness-app .one-profile-head {
+  display: grid;
+  grid-template-columns: 76px minmax(0,1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 22px;
+  border: 1px solid #2a3337;
+  border-radius: 10px;
+  background: #0f1416;
+}
+body.fitness-app .one-profile-monogram {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border: 1px solid #725038;
+  border-radius: 50%;
+  color: #e5b58f;
+  background: #17110e;
+  font: 600 21px/1 var(--serif);
+  letter-spacing: -.04em;
+}
+body.fitness-app .one-profile-copy h3 {
+  margin: 5px 0 4px;
+  color: #f1eee8;
+  font: 620 27px/1 var(--serif);
+  letter-spacing: -.04em;
+}
+body.fitness-app .one-profile-copy p {
+  margin: 0;
+  color: #869398;
+  font-size: 10.5px;
+}
+body.fitness-app .one-profile-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+body.fitness-app .one-profile-kpis {
+  background: #293236;
+}
+body.fitness-app .one-data-tile {
+  padding: 15px;
+  background: #101517;
+}
+body.fitness-app .one-data-tile strong {
+  display: block;
+  margin-top: 8px;
+  color: #eeeae4;
+  font: 650 20px/1 var(--sans);
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+body.fitness-app .one-data-tile small {
+  display: block;
+  margin-top: 5px;
+  color: #68767b;
+  font-size: 8.5px;
+}
+body.fitness-app .one-profile-grid {
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  gap: 12px;
+}
+body.fitness-app .one-panel-copy {
+  margin: 0 0 14px;
+  color: #89969a;
+  font-size: 10.5px;
+  line-height: 1.6;
+}
+body.fitness-app .one-empty {
+  padding: 16px;
+  border: 1px dashed #344045;
+  border-radius: 6px;
+  color: #76858a;
+  font-size: 10px;
+  line-height: 1.55;
+}
+body.fitness-app .one-alert-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0,1fr);
+  gap: 8px;
+  padding: 11px 0;
+  border-top: 1px solid #263035;
+}
+body.fitness-app .one-alert-row > span { color: #c88b60; }
+body.fitness-app .one-alert-row p {
+  margin: 0;
+  color: #bfc7c3;
+  font-size: 10px;
+  line-height: 1.5;
+}
+body.fitness-app .one-alert-row.danger > span { color: #e4756b; }
+body.fitness-app .one-assignment {
+  display: grid;
+  grid-template-columns: 90px minmax(0,1fr);
+  gap: 8px;
+  margin-top: 9px;
+  padding: 9px 0;
+  border-top: 1px solid #263035;
+}
+body.fitness-app .one-assignment > span {
+  color: #bd8a62;
+  font: 650 8px/1.4 var(--mono);
+}
+body.fitness-app .one-assignment > strong {
+  color: #d8ddda;
+  font-size: 10px;
+}
+body.fitness-app .one-assignment > small {
+  grid-column: 2;
+  color: #718084;
+  font-size: 9px;
+}
+
+/* ---------- week editor ---------- */
+body.fitness-app .one-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  gap: 6px;
+  margin-bottom: 12px;
+}
+body.fitness-app .one-day-editor {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+body.fitness-app .one-day-editor > span {
+  color: #657378;
+  font: 700 7.5px/1 var(--sans);
+  letter-spacing: .09em;
+}
+body.fitness-app .one-day-editor select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px;
+  border: 1px solid #303a3f;
+  border-radius: 5px;
+  background: #0b0f11;
+  color: #dce0dc;
+  font-size: 9px;
+}
+
+/* ---------- modal ---------- */
+body.fitness-app .one-modal-kicker {
+  margin-bottom: 8px;
+  color: var(--one-copper);
+  font: 700 9px/1 var(--sans);
+  letter-spacing: .13em;
+}
+
+/* ---------- mobile / tablet ---------- */
+@media (max-width: 1180px) {
+  body.fitness-app.one-coach-mode.dash-pc { --dash-panel: clamp(620px, 67vw, 850px); }
+  body.fitness-app .one-roster-labels,
+  body.fitness-app .one-client-row {
+    grid-template-columns: minmax(145px,1.25fr) minmax(110px,1fr) 78px 78px 92px 60px;
+    gap: 8px;
+  }
+  body.fitness-app .one-week-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+@media (max-width: 900px) {
+  body.fitness-app .one-context-btn span { display: none; }
+  body.fitness-app .one-context-btn { width: 26px; justify-content: center; padding: 0; }
+  body.fitness-app .one-coach-hero { grid-template-columns: 1fr; }
+  body.fitness-app .one-coach-pulse { border-left: 0; border-top: 1px solid #2a3337; }
+  body.fitness-app .one-metrics,
+  body.fitness-app .one-profile-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body.fitness-app .one-profile-grid { grid-template-columns: 1fr; }
+  body.fitness-app .one-phase-rail { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body.fitness-app .one-roster-labels { display: none; }
+  body.fitness-app .one-client-row {
+    grid-template-columns: minmax(150px,1fr) 86px 86px 62px;
+  }
+  body.fitness-app .one-client-session { grid-column: 1 / 3; grid-row: 2; }
+  body.fitness-app .one-client-state { grid-column: 3; grid-row: 2; }
+  body.fitness-app .one-row-open { grid-column: 4; grid-row: 1 / 3; }
+  body.fitness-app .one-week-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 620px) {
+  body.fitness-app .one-edition { display: none; }
+  body.fitness-app .one-context-switch { margin-left: auto; }
+  body.fitness-app .one-coach-hero,
+  body.fitness-app .one-core-board,
+  body.fitness-app .one-macro-preview,
+  body.fitness-app .one-profile-panel,
+  body.fitness-app .one-week-editor { padding: 14px; }
+  body.fitness-app .one-coach-hero-copy h3 { font-size: 32px; }
+  body.fitness-app .one-metrics,
+  body.fitness-app .one-profile-kpis,
+  body.fitness-app .one-macro-now { grid-template-columns: 1fr 1fr; }
+  body.fitness-app .one-roster { overflow: visible; background: transparent; border: 0; }
+  body.fitness-app .one-roster .one-section-head { padding: 0 0 10px; }
+  body.fitness-app .one-client-row {
+    grid-template-columns: 1fr 70px;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding: 14px;
+    border: 1px solid #293236;
+    border-radius: 8px;
+    background: #101517;
+  }
+  body.fitness-app .one-client-id { grid-column: 1; grid-row: 1; }
+  body.fitness-app .one-client-session { grid-column: 1; grid-row: 2; }
+  body.fitness-app .one-client-score { grid-column: auto; }
+  body.fitness-app .one-client-state { grid-column: 1; grid-row: 4; }
+  body.fitness-app .one-row-open { grid-column: 2; grid-row: 1 / 5; align-self: stretch; }
+  body.fitness-app .one-profile-head { grid-template-columns: 58px 1fr; padding: 15px; }
+  body.fitness-app .one-profile-monogram { width: 58px; height: 58px; }
+  body.fitness-app .one-profile-copy h3 { font-size: 22px; }
+  body.fitness-app .one-week-grid { grid-template-columns: 1fr; }
+}
+
+/* reduced motion remains authoritative */
+@media (prefers-reduced-motion: reduce) {
+  body.fitness-app .one-client-row,
+  body.fitness-app.one-athlete-mode .fit-route { transform: none !important; transition: none !important; }
+}
+
+
+/* BAYONA ONE v11 · flow correction: Coach content scrolls, it never compresses */
+body.fitness-app #drawer-body.one-coach-body {
+  grid-auto-rows: max-content;
+  align-content: start;
+}
+body.fitness-app.one-coach-mode #dash-hud {
+  display: none !important;
+}
+body.fitness-app.one-coach-mode.dash-pc #scene-wrap {
+  opacity: .62;
+}
+
+
+/* BAYONA ONE v11 · Coach is software, not a bottom sheet */
+@media (min-width: 901px) {
+  body.fitness-app.one-coach-mode.dash-pc #scene-wrap {
+    display: none !important;
+  }
+  body.fitness-app.one-coach-mode.dash-pc #drawer,
+  body.fitness-app.one-coach-mode.dash-pc #drawer.open,
+  body.fitness-app.one-coach-mode.dash-pc #drawer[data-section] {
+    top: var(--pro-top);
+    left: var(--pro-rail);
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-width: none;
+    height: auto;
+    border-left: 0;
+  }
+  body.fitness-app.one-coach-mode.dash-pc #drawer-body {
+    width: 100%;
+    max-width: none;
+    padding: 18px 34px 64px;
+  }
+  body.fitness-app.one-coach-mode.dash-pc .one-coach-body {
+    width: min(100%, var(--one-max));
+  }
+}
+
+@media (max-width: 900px) {
+  body.fitness-app.one-coach-mode #scene-wrap {
+    display: none !important;
+  }
+  body.fitness-app.one-coach-mode #drawer,
+  body.fitness-app.one-coach-mode #drawer.open,
+  body.fitness-app.one-coach-mode #drawer[data-section] {
+    top: var(--pro-top);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    border-radius: 0;
+    transform: none !important;
+  }
+  body.fitness-app.one-coach-mode .drawer-head {
+    min-height: 58px;
+    padding: 16px 20px 10px;
+  }
+  body.fitness-app.one-coach-mode #panel-nav {
+    flex: 0 0 auto;
+    display: flex !important;
+    flex-direction: row;
+    width: 100%;
+    padding: 4px 8px 7px;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: #0b0f11;
+  }
+  body.fitness-app.one-coach-mode #panel-nav::-webkit-scrollbar {
+    display: none;
+  }
+  body.fitness-app.one-coach-mode #panel-nav .rail-btn {
+    flex: 1 0 54px;
+    min-width: 54px;
+    height: 42px;
+    min-height: 42px;
+    padding: 5px 4px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    font-size: 8.5px;
+  }
+  body.fitness-app.one-coach-mode #panel-nav .rail-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+  body.fitness-app.one-coach-mode #panel-nav .one-coach-launch {
+    display: none !important;
+  }
+  body.fitness-app.one-coach-mode #drawer-body {
+    flex: 1 1 auto;
+    max-width: none;
+    min-height: 0;
+    padding: 16px 14px 36px;
+  }
+}
+
+
+/* BAYONA ONE v11 · mobile navigation + notification polish */
+@media (max-width: 700px) {
+  body.fitness-app #panel-nav .one-coach-launch {
+    display: none !important;
+  }
+
+  body.fitness-app #panel-nav .rail-btn {
+    font-size: 9px;
+    gap: 4px;
+    padding-left: 1px;
+    padding-right: 1px;
+  }
+
+  body.fitness-app #toasts,
+  body.fitness-app.one-coach-mode #toasts {
+    top: auto !important;
+    right: 12px !important;
+    bottom: calc(86px + env(safe-area-inset-bottom)) !important;
+    left: 12px !important;
+    width: auto !important;
+    max-width: none !important;
+    transform: none !important;
+  }
+
+  body.fitness-app #toasts .toast {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 7px;
+    line-height: 1.4;
+  }
+}
+
+@media (min-width: 701px) {
+  body.fitness-app.one-coach-mode #toasts {
+    top: auto !important;
+    right: 24px !important;
+    bottom: 24px !important;
+    left: auto !important;
+    width: min(320px, calc(100vw - 48px)) !important;
+    max-width: 320px !important;
+    transform: none !important;
+  }
+}
+
+
+/* ============================================================
+   25 · BAYONA ONE v11 — ATHLETE SURFACES
+   Nutrición · Progreso · Planificación · Bienestar · Perfil
+   Misma lógica oficial; nueva jerarquía editorial.
+   ============================================================ */
+
+/* amplitud profesional para módulos densos */
+@media (min-width: 901px) {
+  body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] #drawer-body,
+  body.fitness-app.one-athlete-mode #drawer[data-section="progress"] #drawer-body,
+  body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body,
+  body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] #drawer-body,
+  body.fitness-app.one-athlete-mode #drawer[data-section="profile"] #drawer-body {
+    max-width: 1020px;
+    padding: 18px 30px 56px;
+  }
+}
+
+/* fondo y ritmo comunes */
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"],
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"],
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"],
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"],
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] {
+  background: #f5f3ef;
+}
+
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .drawer-head,
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .drawer-head,
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .drawer-head,
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .drawer-head,
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .drawer-head {
+  background: #f5f3ef;
+}
+
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .sec-label,
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .sec-label,
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .sec-label,
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .sec-label,
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .sec-label {
+  margin: 30px 0 10px;
+  color: #9c6540;
+  font-size: 8.5px;
+  font-weight: 720;
+  letter-spacing: .14em;
+}
+
+/* tarjetas: más aire, menos "dashboard genérico" */
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .card,
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .card,
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .card,
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .card {
+  padding: 17px 18px;
+  margin-bottom: 10px;
+  border-color: #dcd9d2;
+  border-radius: 9px;
+  background: #fbfaf7;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .card h4,
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .card h4,
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .card h4,
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .card h4 {
+  color: #202327;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+/* ---------- NUTRICIÓN ---------- */
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] #drawer-body > .card.shine:first-child {
+  position: relative;
+  overflow: hidden;
+  padding: 24px;
+  border-color: #181b1f;
+  background: #15181c;
+  color: #f6f2ec;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] #drawer-body > .card.shine:first-child h4 {
+  color: #d5a077;
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] #drawer-body > .card.shine:first-child .mc-title {
+  max-width: 18ch;
+  margin-top: 12px;
+  color: #f8f4ee;
+  font: 620 clamp(25px,3vw,38px)/1 var(--serif);
+  letter-spacing: -.04em;
+  text-transform: none;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] #drawer-body > .card.shine:first-child .mc-sub {
+  max-width: 62ch;
+  margin-top: 12px;
+  color: #9ea6aa;
+  font-size: 12px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] #drawer-body > .card.shine:first-child .pill {
+  border-color: #5b402d;
+  background: #211711;
+  color: #e2b18a;
+}
+
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .macro,
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .macro {
+  padding: 11px 0;
+  border-bottom: 1px solid #dfdcd6;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .macro .top,
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .macro .top {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 8px;
+  color: #4f555b;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .04em;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .mbar,
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .mbar {
+  height: 4px;
+  overflow: hidden;
+  background: #dfddd8;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .mbar i {
+  background: #1d2227 !important;
+}
+
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-recetas {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-receta {
+  overflow: hidden;
+  border: 1px solid #dedbd5;
+  border-radius: 9px;
+  background: #fff;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-receta-foto {
+  min-height: 150px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-receta-body {
+  padding: 14px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-receta-body h4 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-receta-meta {
+  color: #9c6540;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-receta-ingr {
+  color: #737a80;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* ---------- PROGRESO ---------- */
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid #d9d6cf;
+  border-radius: 9px;
+  background: #d9d6cf;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .stat-cell {
+  min-height: 92px;
+  padding: 15px;
+  border: 0;
+  border-radius: 0;
+  background: #fbfaf7;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .stat-cell .k {
+  color: #81878c;
+  font-size: 8px;
+  letter-spacing: .12em;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .stat-cell .v {
+  margin-top: 9px;
+  color: #1c2024;
+  font-size: 24px;
+  letter-spacing: -.045em;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .stat-cell .v small {
+  color: #8a9095;
+  font-size: 8px;
+  letter-spacing: .06em;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] svg {
+  overflow: visible;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .tl {
+  border-left: 1px solid #c9c5bd;
+  margin-left: 7px;
+  padding-left: 17px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .tl-item {
+  position: relative;
+  padding: 0 0 18px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .tl-item::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #9c6540;
+  border-radius: 50%;
+  background: #f5f3ef;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .tl-day {
+  color: #9c6540;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .09em;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .tl-txt {
+  margin-top: 4px;
+  color: #3d4348;
+  font-size: 11px;
+}
+
+/* ---------- PLANIFICACIÓN ---------- */
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .card:first-of-type {
+  padding: 22px;
+  border-color: #24292d;
+  background: #171b1f;
+  color: #f4f1ec;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .card:first-of-type h4 {
+  color: #f4f1ec;
+  font-size: 21px;
+  letter-spacing: -.03em;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .card:first-of-type .sub {
+  color: #9da5a9;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .card:first-of-type .pill {
+  color: #e2b18a;
+  border-color: #65462f;
+  background: #211711;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .spark {
+  height: 74px;
+  gap: 3px;
+  margin: 18px 0 8px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .spark i {
+  min-width: 3px;
+  background: #555e63 !important;
+  border-radius: 2px 2px 0 0;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .card:first-of-type .btn {
+  margin-top: 14px !important;
+  border-color: #3c4549;
+  background: #20262a;
+  color: #edeae4;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .plan-detail {
+  display: grid;
+  gap: 10px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .tablewrap {
+  overflow: auto;
+  border: 1px solid #d8d5ce;
+  border-radius: 8px;
+  background: #fff;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] table.lab {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] table.lab th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 9px 10px;
+  border-bottom: 1px solid #d8d5ce;
+  background: #f1efea;
+  color: #747a7f;
+  font-size: 7.5px;
+  font-weight: 750;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] table.lab td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #ebe8e2;
+  color: #40464b;
+  white-space: nowrap;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] table.lab tr.current td {
+  background: #f5ebe3;
+  color: #754928;
+  font-weight: 650;
+}
+
+/* ---------- BIENESTAR ---------- */
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .fit-page-intro {
+  padding: 18px 0 26px;
+  border-bottom: 1px solid #dcd8d1;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .fit-page-intro h3 {
+  max-width: 13ch;
+  margin: 7px 0 10px;
+  color: #1c2024;
+  font: 620 clamp(28px,4vw,44px)/.98 var(--serif);
+  letter-spacing: -.045em;
+  text-transform: none;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .fit-page-intro p {
+  max-width: 48ch;
+  color: #70777d;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .fit-route-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .fit-route {
+  min-height: 96px;
+  padding: 16px;
+  border: 1px solid #ddd9d2;
+  border-radius: 9px;
+  background: #fbfaf7;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .fit-route:hover {
+  border-color: #b99a82;
+  background: #fff;
+}
+
+/* ---------- PERFIL ---------- */
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .fit-settings {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid #d9d5ce;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .fit-settings .fit-route {
+  min-height: 62px;
+  border-bottom: 1px solid #dedad3;
+  background: transparent;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .personal-form {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px 14px;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .personal-form > h4,
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .personal-form > p,
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .personal-form > button,
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .personal-form > .personal-note {
+  grid-column: 1 / -1;
+}
+
+/* ---------- responsive athlete modules ---------- */
+@media (max-width: 760px) {
+  body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-recetas,
+  body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .fit-route-grid {
+    grid-template-columns: 1fr;
+  }
+  body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .stat-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .personal-form {
+    grid-template-columns: 1fr;
+  }
+  body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .personal-form > * {
+    grid-column: 1;
+  }
+  body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] #drawer-body > .card.shine:first-child,
+  body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .card:first-of-type {
+    padding: 18px;
+  }
+}
+
+
+/* BAYONA ONE v11 · analytical width on desktop */
+@media (min-width: 1100px) {
+  body.fitness-app.one-athlete-mode.dash-pc[data-section="nutrition"],
+  body.fitness-app.one-athlete-mode.dash-pc[data-section="progress"],
+  body.fitness-app.one-athlete-mode.dash-pc[data-section="plan"] {
+    --dash-panel: clamp(560px, 44vw, 720px);
+  }
+}
+
+
+/* BAYONA ONE v11 · plan hero follows its section label */
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .sec-label:first-child + .card {
+  padding: 22px;
+  border-color: #24292d;
+  background: #171b1f;
+  color: #f4f1ec;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .sec-label:first-child + .card h4 {
+  color: #f4f1ec;
+  font-size: 21px;
+  letter-spacing: -.03em;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .sec-label:first-child + .card .sub {
+  color: #9da5a9;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .sec-label:first-child + .card .pill {
+  color: #e2b18a;
+  border-color: #65462f;
+  background: #211711;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .sec-label:first-child + .card .btn {
+  border-color: #3c4549;
+  background: #20262a;
+  color: #edeae4;
+}
+
+
+/* ============================================================
+   26 · BAYONA ONE v11 — BLACK / ORANGE SIGNATURE
+   Dirección final: negro + grafito + blanco + naranja BAYONA.
+   Una sola identidad para onboarding, atleta y coach.
+   ============================================================ */
+body.fitness-app,
+html[data-mode="noche"] body.fitness-app {
+  --fit-bg: #050505;
+  --fit-surface: #0d0e10;
+  --fit-ink: #f4f4f1;
+  --fit-muted: #91969a;
+  --fit-line: #24272a;
+  --fit-dark: #000000;
+  --fit-accent: #ff6a00;
+
+  --paper: #050505;
+  --paper-2: #0d0e10;
+  --panel: #0d0e10;
+  --ink: #f4f4f1;
+  --ink-soft: #91969a;
+  --mute: #91969a;
+  --hair: #24272a;
+  --hair-strong: #3a3e42;
+  --orange: #ff6a00;
+  --acc-2: #ff6a00;
+  --acc-ink: #090909;
+
+  --one-copper: #ff6a00;
+  --one-copper-soft: #ffb074;
+  --one-coach-bg: #050505;
+  --one-coach-surface: #0d0e10;
+  --one-coach-surface-2: #141619;
+  --one-coach-line: #25282b;
+  --one-coach-ink: #f4f4f1;
+  --one-coach-muted: #91969a;
+
+  --danger: #ff5c52;
+  --ok: #5ac98a;
+  --warn: #ffad42;
+
+  color-scheme: dark;
+  /* fondo y tinta desde los tokens: si la marca cambia, el papel que hay detrás
+     de la landing cambia con ella y no queda un halo del color viejo */
+  background: var(--fit-bg);
+  color: var(--fit-ink);
+}
+
+/* selección, foco y scrollbar */
+body.fitness-app ::selection {
+  background: #f4a261;
+  color: var(--acc-ink, #090909);
+}
+body.fitness-app :focus-visible {
+  outline-color: #f4a261;
+}
+body.fitness-app * {
+  scrollbar-color: #3a3e42 #090a0b;
+}
+body.fitness-app a,
+body.fitness-app button {
+  -webkit-tap-highlight-color: rgba(244,162,97,.14);
+}
+
+/* shell global */
+body.fitness-app #topbar,
+body.fitness-app #panel-nav,
+body.fitness-app #drawer,
+body.fitness-app #panel-foot,
+body.fitness-app .drawer-head {
+  background: #050505;
+  border-color: #24272a;
+  color: #f4f4f1;
+}
+body.fitness-app #drawer-title,
+body.fitness-app .brand,
+body.fitness-app .brand-name,
+body.fitness-app .rail-btn.active {
+  color: #f4f4f1;
+}
+body.fitness-app .rail-btn,
+body.fitness-app #foot-hint {
+  color: #848a8f;
+}
+body.fitness-app .rail-btn:hover,
+body.fitness-app .rail-btn.active {
+  background: #101214;
+}
+body.fitness-app #panel-nav .rail-btn.active::before,
+body.fitness-app .one-coach-launch::after {
+  background: #f4a261;
+  color: #f4a261;
+}
+body.fitness-app .one-edition {
+  color: #f4a261;
+  border-color: #603018;
+  background: #1a0d05;
+}
+body.fitness-app .one-context-switch {
+  border-color: #292d30;
+  background: #090a0b;
+}
+body.fitness-app .one-context-btn {
+  color: #8c9296;
+}
+body.fitness-app .one-context-btn.active {
+  background: #17191c;
+  color: #f4a261;
+}
+body.fitness-app .one-context-btn.active svg {
+  stroke: #f4a261;
+}
+
+/* entrada */
+body.fitness-app #entry {
+  background:
+    radial-gradient(circle at 78% 44%, rgba(244,162,97,.08), transparent 27%),
+    linear-gradient(135deg, #050505 0%, #070707 54%, #0d0906 100%);
+  color: #f7f5f1;
+}
+body.fitness-app #entry .e-kicker {
+  color: #f4a261;
+}
+body.fitness-app #entry .e-title {
+  color: #f7f5f1;
+}
+body.fitness-app #entry .e-title em {
+  color: #f4a261;
+  text-decoration: none;
+}
+body.fitness-app #entry .e-kicker {
+  animation: bayonaGateRise .34s var(--ease) both .02s;
+}
+body.fitness-app #entry .e-title {
+  animation: bayonaGateRise .38s var(--ease) both .05s;
+}
+body.fitness-app #entry .e-sub {
+  animation: bayonaGateRise .38s var(--ease) both .08s;
+}
+body.fitness-app #entry .e-system-pills,
+body.fitness-app #entry .e-entry-proof,
+body.fitness-app #entry .e-role-panel {
+  animation: bayonaGateRise .42s var(--ease) both .1s;
+}
+@keyframes bayonaGateRise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+body.fitness-app #entry .e-sub {
+  color: #9a9fa3;
+}
+body.fitness-app #entry .e-enter {
+  border-color: #f4a261;
+  background: #f4a261;
+  color: var(--acc-ink, #090909);
+}
+body.fitness-app #entry .e-enter:hover {
+  background: #f4a261;
+  border-color: #f4a261;
+}
+body.fitness-app #entry .e-mode {
+  border-color: #2d3033;
+  background: #0c0d0e;
+  color: #8f9498;
+}
+body.fitness-app #entry .e-mode.on {
+  border-color: #f4a261;
+  background: #1b0d04;
+  color: #f4a261;
+}
+
+/* onboarding */
+body.fitness-app #ob-layer {
+  background: rgba(0,0,0,.84);
+}
+body.fitness-app #ob-box {
+  border-color: #292c2f;
+  background: #0b0c0d;
+  color: #f4f4f1;
+}
+body.fitness-app #ob-box h2,
+body.fitness-app #ob-box h3,
+body.fitness-app #ob-box strong {
+  color: #f4f4f1;
+}
+body.fitness-app #ob-box .ob-sub,
+body.fitness-app #ob-box .ob-check,
+body.fitness-app #ob-box p {
+  color: #92979b;
+}
+body.fitness-app #ob-box input,
+body.fitness-app #ob-box select,
+body.fitness-app #ob-box textarea {
+  border-color: #303438;
+  background: #08090a;
+  color: #f4f4f1;
+}
+body.fitness-app #ob-box button.big,
+body.fitness-app #ob-box .btn-primary {
+  border-color: #f4a261;
+  background: #f4a261;
+  color: var(--acc-ink, #090909);
+}
+
+/* universo atleta */
+body.fitness-app.one-athlete-mode #drawer,
+body.fitness-app.one-athlete-mode .drawer-head,
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"],
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"],
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"],
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"],
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] {
+  background: #050505;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .drawer-head,
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .drawer-head,
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .drawer-head,
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .drawer-head,
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .drawer-head {
+  background: #050505;
+}
+
+body.fitness-app .fit-welcome h3,
+body.fitness-app .fit-page-intro h3,
+body.fitness-app .fit-session-card h3,
+body.fitness-app .card h4,
+body.fitness-app .stat-cell .v {
+  color: #f4f4f1 !important;
+}
+body.fitness-app .fit-welcome p,
+body.fitness-app .fit-eyebrow,
+body.fitness-app .sec-label,
+body.fitness-app .one-kicker {
+  color: #f4a261 !important;
+}
+body.fitness-app .fit-welcome > div > span,
+body.fitness-app .fit-page-intro p,
+body.fitness-app .sub,
+body.fitness-app .mc-sub {
+  color: #8f969a !important;
+}
+
+/* tarjetas y superficies */
+body.fitness-app .card,
+body.fitness-app .stat-cell,
+body.fitness-app .fit-checkin,
+body.fitness-app .fit-route,
+body.fitness-app .fit-technique,
+body.fitness-app .personal-form,
+body.fitness-app .one-core-board,
+body.fitness-app .one-roster,
+body.fitness-app .one-macro-preview,
+body.fitness-app .one-profile-panel,
+body.fitness-app .one-week-editor {
+  border-color: #25282b !important;
+  background: #0d0e10 !important;
+  color: #f4f4f1;
+}
+body.fitness-app .fit-route:hover,
+body.fitness-app .card:hover {
+  border-color: #6d3516 !important;
+  background: #111315 !important;
+}
+
+/* sesión principal */
+body.fitness-app.one-athlete-mode .fit-session-card {
+  border-color: #322014;
+  background:
+    linear-gradient(120deg, rgba(244,162,97,.08), transparent 36%),
+    #0a0b0c;
+}
+body.fitness-app.one-athlete-mode .fit-session-card::before {
+  background: #f4a261;
+}
+body.fitness-app.one-athlete-mode .fit-session-card .btn-primary,
+body.fitness-app .btn-primary,
+body.fitness-app .one-action.primary {
+  border-color: #f4a261 !important;
+  background: #f4a261 !important;
+  color: var(--acc-ink, #090909) !important;
+}
+body.fitness-app .btn-primary:hover,
+body.fitness-app .one-action.primary:hover {
+  border-color: #f4a261 !important;
+  background: #f4a261 !important;
+}
+body.fitness-app .btn,
+body.fitness-app .one-action {
+  border-color: #303438;
+  background: #111315;
+  color: #dadeda;
+}
+body.fitness-app .btn:hover,
+body.fitness-app .one-action:hover {
+  border-color: #914516;
+  color: #ffc08a;
+}
+
+/* controles */
+body.fitness-app input,
+body.fitness-app select,
+body.fitness-app textarea,
+body.fitness-app .one-day-editor select {
+  border-color: #303438 !important;
+  background: #08090a !important;
+  color: #f2f2ef !important;
+}
+body.fitness-app input::placeholder,
+body.fitness-app textarea::placeholder {
+  color: #666c70;
+}
+body.fitness-app option {
+  background: #0a0b0c;
+  color: #f2f2ef;
+}
+
+/* nutrición */
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] #drawer-body > .card.shine:first-child,
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .sec-label:first-child + .card,
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] #drawer-body > .card:first-of-type {
+  border-color: #332015 !important;
+  background:
+    linear-gradient(125deg, rgba(244,162,97,.08), transparent 42%),
+    #090a0b !important;
+  color: #f4f4f1;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-receta {
+  border-color: #25282b;
+  background: #0d0e10;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-receta-body h4 {
+  color: #f2f2ef;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-receta-meta {
+  color: #f4a261;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .nut-receta-ingr {
+  color: #8f969a;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .macro,
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .macro {
+  border-color: #24272a;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .mbar,
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .mbar {
+  background: #25282b;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="nutrition"] .mbar i {
+  background: #f4a261 !important;
+}
+
+/* progreso */
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .stat-grid {
+  border-color: #25282b;
+  background: #25282b;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .stat-cell {
+  background: #0d0e10;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .stat-cell .k {
+  color: #80868a;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .tl {
+  border-color: #3a3e42;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .tl-item::before {
+  border-color: #f4a261;
+  background: #050505;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .tl-day {
+  color: #f4a261;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="progress"] .tl-txt {
+  color: #c3c7c4;
+}
+
+/* plan y tablas */
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .tablewrap {
+  border-color: #282b2e;
+  background: #090a0b;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] table.lab th {
+  border-color: #303438;
+  background: #111315;
+  color: #8f969a;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] table.lab td {
+  border-color: #202326;
+  color: #cdd1ce;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] table.lab tr.current td {
+  background: #1b0d05;
+  color: #ffc08a;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="plan"] .spark i {
+  background: #f4a261 !important;
+}
+
+/* bienestar y perfil */
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .fit-page-intro,
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .fit-settings {
+  border-color: #25282b;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="wellbeing"] .fit-route,
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .fit-route {
+  border-color: #25282b;
+  background: #0d0e10;
+}
+body.fitness-app.one-athlete-mode #drawer[data-section="profile"] .fit-settings .fit-route {
+  border-color: #25282b;
+  background: transparent;
+}
+
+/* coach */
+body.fitness-app.one-coach-mode,
+body.fitness-app.one-coach-mode #topbar,
+body.fitness-app.one-coach-mode #panel-nav,
+body.fitness-app.one-coach-mode #drawer,
+body.fitness-app.one-coach-mode #scene-wrap {
+  background: #050505 !important;
+}
+body.fitness-app .one-coach-hero {
+  border-color: #2b2019;
+  background:
+    radial-gradient(circle at 85% 30%, rgba(244,162,97,.09), transparent 35%),
+    #0b0c0d;
+}
+body.fitness-app .one-coach-hero-copy h3,
+body.fitness-app .one-coach-pulse > strong,
+body.fitness-app .one-section-head h4,
+body.fitness-app .one-profile-copy h3 {
+  color: #f4f4f1;
+}
+body.fitness-app .one-coach-pulse {
+  border-color: #2b2019;
+}
+body.fitness-app .one-metrics,
+body.fitness-app .one-profile-kpis,
+body.fitness-app .one-macro-now {
+  border-color: #25282b;
+  background: #25282b;
+}
+body.fitness-app .one-metric,
+body.fitness-app .one-data-tile {
+  background: #0d0e10;
+}
+body.fitness-app .one-metric-value,
+body.fitness-app .one-data-tile strong {
+  color: #f4f4f1;
+}
+body.fitness-app .one-progress {
+  background: #24272a;
+}
+body.fitness-app .one-progress i {
+  background: #f4a261;
+}
+body.fitness-app .one-client-row:hover {
+  background: #131517;
+}
+body.fitness-app .one-client-time,
+body.fitness-app .one-priority-index {
+  color: #f4a261;
+}
+body.fitness-app .one-row-open:hover {
+  border-color: #f4a261;
+  color: #ffc08a;
+}
+body.fitness-app .one-phase {
+  border-color: #282b2e;
+  background: #090a0b;
+}
+body.fitness-app .one-phase.actual {
+  border-color: #8b4217;
+  background: #1a0d05;
+}
+body.fitness-app .one-phase.actual span,
+body.fitness-app .one-phase.actual strong {
+  color: #ffc08a;
+}
+body.fitness-app .one-profile-monogram {
+  border-color: #8b4217;
+  background: #1a0d05;
+  color: #ffc08a;
+}
+body.fitness-app .one-tag.copper {
+  border-color: #743813;
+  background: #1a0d05;
+  color: #ffc08a;
+}
+
+/* toasts y overlays */
+body.fitness-app #toasts .toast,
+body.fitness-app .modal-card,
+body.fitness-app .cine-modal {
+  border-color: #2d3033 !important;
+  background: #0c0d0e !important;
+  color: #f4f4f1 !important;
+}
+body.fitness-app #toasts .toast::before {
+  background: #f4a261;
+}
+
+/* mobile bottom nav stays black */
+@media (max-width: 900px) {
+  body.fitness-app #panel-nav,
+  body.fitness-app.one-coach-mode #panel-nav {
+    border-color: #25282b;
+    background: #050505 !important;
+  }
+  body.fitness-app #panel-nav .rail-btn {
+    color: #7f8589;
+  }
+  body.fitness-app #panel-nav .rail-btn.active {
+    color: #f4a261;
+    background: #101214;
+  }
+  body.fitness-app #panel-nav .rail-btn.active svg {
+    stroke: #f4a261;
+  }
+}
+
+
+/* ============================================================
+   27 · BAYONA ONE v12 — ROLE GATE + AFFILIATE CINEMATIC HOME
+   ============================================================ */
+
+/* ---------- puerta por rol ---------- */
+body.fitness-app #entry {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  padding: clamp(28px,5vw,72px);
+}
+body.fitness-app #entry .e-kicker,
+body.fitness-app #entry .e-title,
+body.fitness-app #entry .e-sub,
+body.fitness-app #entry .e-role-grid,
+body.fitness-app #entry .e-entry-foot {
+  width: min(100%, 940px);
+  margin-left: auto;
+  margin-right: auto;
+}
+body.fitness-app #entry .e-title {
+  max-width: none;
+  margin-top: 12px;
+  color: #f6f4ef;
+  font-size: clamp(44px,6vw,78px);
+  line-height: .93;
+  letter-spacing: -.055em;
+}
+body.fitness-app #entry .e-title em {
+  color: #f4a261;
+  font-style: normal;
+}
+body.fitness-app #entry .e-sub {
+  max-width: 720px;
+  margin-top: 16px;
+  color: #979da1;
+  font-size: 14px;
+  line-height: 1.6;
+}
+body.fitness-app .e-role-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+body.fitness-app .e-role-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 128px minmax(0,1fr) 28px;
+  gap: 16px;
+  align-items: center;
+  min-height: 150px;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid #292c2f;
+  border-radius: 14px;
+  background: #0b0c0d;
+  color: #f4f4f1;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .22s ease,border-color .22s ease,background .22s ease;
+}
+body.fitness-app .e-role-card:hover,
+body.fitness-app .e-role-card[aria-pressed="true"] {
+  transform: translateY(-2px);
+  border-color: #8f4318;
+  background: #101214;
+}
+body.fitness-app .e-role-card > b {
+  justify-self: end;
+  color: #f4a261;
+  font-size: 22px;
+}
+body.fitness-app .e-role-media,
+body.fitness-app .e-role-dashboard {
+  position: relative;
+  display: block;
+  width: 128px;
+  height: 124px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #050505;
+}
+body.fitness-app .e-role-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(.75) contrast(1.08);
+}
+body.fitness-app .e-role-media i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg,transparent 30%,rgba(244,162,97,.16));
+}
+body.fitness-app .e-role-copy {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+body.fitness-app .e-role-copy small {
+  color: #f4a261;
+  font: 750 8px/1 var(--sans);
+  letter-spacing: .15em;
+}
+body.fitness-app .e-role-copy strong {
+  color: #f5f3ef;
+  font: 620 20px/1.05 var(--serif);
+  letter-spacing: -.03em;
+}
+body.fitness-app .e-role-copy span {
+  color: #838a8f;
+  font-size: 10px;
+  line-height: 1.45;
+}
+body.fitness-app .e-role-dashboard {
+  display: grid;
+  grid-template-columns: 1.4fr .6fr;
+  grid-template-rows: 1fr 1fr 1fr;
+  gap: 5px;
+  padding: 9px;
+  box-sizing: border-box;
+  border: 1px solid #22262a;
+  background:
+    radial-gradient(circle at 80% 15%,rgba(244,162,97,.16),transparent 34%),
+    #070809;
+}
+body.fitness-app .e-role-dashboard i {
+  display: block;
+  border: 1px solid #2d3236;
+  border-radius: 4px;
+  background: #111417;
+}
+body.fitness-app .e-role-dashboard i:first-child {
+  grid-row: 1 / 4;
+  background:
+    linear-gradient(to top,rgba(244,162,97,.2),transparent 55%),
+    #0d1012;
+}
+body.fitness-app .e-role-dashboard i:nth-child(2) {
+  border-color: #6d3516;
+  background: #1a0d05;
+}
+body.fitness-app .e-entry-foot {
+  margin-top: 14px;
+  color: #5f666a;
+  font: 700 8px/1.4 var(--sans);
+  letter-spacing: .12em;
+}
+
+/* ---------- dos menús reales ---------- */
+body.fitness-app.one-athlete-mode #panel-nav .one-role-coach-nav,
+body.fitness-app.one-athlete-mode #panel-nav > [data-go="centro"]:not(.one-role-coach-nav) {
+  display: none !important;
+}
+body.fitness-app.one-coach-mode #panel-nav .rail-btn:not(.one-role-coach-nav) {
+  display: none !important;
+}
+body.fitness-app.one-coach-mode #panel-nav .one-role-coach-nav {
+  display: flex !important;
+}
+body.fitness-app #panel-nav .one-role-coach-nav {
+  color: #858c90;
+}
+body.fitness-app #panel-nav .one-role-coach-nav.active {
+  color: #f4a261;
+}
+body.fitness-app #panel-nav .one-role-coach-nav.active svg {
+  stroke: #f4a261;
+}
+
+/* ---------- home afiliado ---------- */
+body.fitness-app #drawer-body.affiliate-home-v12 {
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 16px;
+}
+body.fitness-app .affiliate-intro-v12 {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 4px 0 6px;
+}
+body.fitness-app .affiliate-intro-v12 > span {
+  color: #f4a261;
+  font: 720 8px/1.4 var(--sans);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+body.fitness-app .affiliate-intro-v12 h3 {
+  margin: 0;
+  max-width: 13ch;
+  color: #f4f4f1;
+  font: 620 clamp(25px,3vw,38px)/.98 var(--serif);
+  letter-spacing: -.045em;
+  text-align: right;
+}
+body.fitness-app .affiliate-week-v12 {
+  display: grid;
+  grid-template-columns: repeat(7,minmax(0,1fr));
+  gap: 6px;
+}
+body.fitness-app .affiliate-day-v12 {
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  min-height: 58px;
+  border: 1px solid #24272a;
+  border-radius: 7px;
+  background: #090a0b;
+}
+body.fitness-app .affiliate-day-v12 span {
+  color: #656c70;
+  font: 700 7px/1 var(--sans);
+}
+body.fitness-app .affiliate-day-v12 b {
+  color: #b8bdc0;
+  font: 650 11px/1 var(--mono);
+}
+body.fitness-app .affiliate-day-v12 i {
+  color: #4f565a;
+  font-style: normal;
+}
+body.fitness-app .affiliate-day-v12.current {
+  border-color: #884116;
+  background: #180c05;
+}
+body.fitness-app .affiliate-day-v12.current b,
+body.fitness-app .affiliate-day-v12.current i {
+  color: #f4a261;
+}
+body.fitness-app .affiliate-day-v12.done i {
+  color: #5ac98a;
+}
+
+/* hero sesión en video */
+body.fitness-app .affiliate-session-v12 {
+  position: relative;
+  min-height: 350px;
+  overflow: hidden;
+  border: 1px solid #2c211b;
+  border-radius: 14px;
+  background: #070809;
+}
+body.fitness-app .affiliate-session-visual-v12 {
+  position: absolute;
+  inset: 0;
+}
+body.fitness-app .affiliate-hero-video-v12 {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(.72) contrast(1.06) brightness(.72);
+}
+body.fitness-app .affiliate-hero-fallback-v12 {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: #f4a261;
+  font-size: 64px;
+  background: radial-gradient(circle at 70% 40%,rgba(244,162,97,.15),transparent 34%),#08090a;
+}
+body.fitness-app .affiliate-session-visual-v12::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.58) 45%,rgba(0,0,0,.12) 100%),
+    linear-gradient(0deg,rgba(0,0,0,.7),transparent 55%);
+}
+body.fitness-app .affiliate-session-overlay-v12 {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: end;
+  min-height: 350px;
+  padding: 28px;
+  box-sizing: border-box;
+}
+body.fitness-app .affiliate-session-kicker-v12 {
+  color: #f4a261;
+  font: 760 8px/1 var(--sans);
+  letter-spacing: .16em;
+}
+body.fitness-app .affiliate-session-overlay-v12 h2 {
+  max-width: 12ch;
+  margin: 8px 0 12px;
+  color: #fff;
+  font: 620 clamp(30px,4vw,50px)/.93 var(--serif);
+  letter-spacing: -.055em;
+  text-transform: none;
+}
+body.fitness-app .affiliate-session-meta-v12 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+body.fitness-app .affiliate-session-meta-v12 span {
+  padding: 6px 8px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px;
+  color: #c8cdcf;
+  background: rgba(0,0,0,.26);
+  font: 700 7.5px/1 var(--sans);
+  letter-spacing: .07em;
+}
+body.fitness-app .affiliate-session-cta-v12 {
+  min-height: 38px;
+  margin-top: 18px;
+  padding: 0 15px;
+  border: 1px solid #f4a261;
+  border-radius: 5px;
+  background: #f4a261;
+  color: var(--acc-ink, #090909);
+  font: 760 9px/1 var(--sans);
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+
+/* guía + stats */
+body.fitness-app .affiliate-guide-grid-v12 {
+  display: grid;
+  grid-template-columns: 1.25fr .75fr;
+  gap: 10px;
+}
+body.fitness-app .affiliate-guide-v12,
+body.fitness-app .affiliate-stats-v12,
+body.fitness-app .affiliate-checkin-v12 {
+  border: 1px solid #25282b;
+  border-radius: 10px;
+  background: #0d0e10;
+}
+body.fitness-app .affiliate-guide-v12 {
+  padding: 17px;
+}
+body.fitness-app .affiliate-guide-head-v12 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+body.fitness-app .affiliate-guide-avatar-v12 {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border: 1px solid #773813;
+  border-radius: 50%;
+  color: #f4a261;
+  background: #180c05;
+}
+body.fitness-app .affiliate-guide-avatar-v12 i {
+  position: absolute;
+  inset: -4px;
+  border: 1px solid rgba(244,162,97,.18);
+  border-radius: 50%;
+  animation: oneGuidePulse 2.8s ease-in-out infinite;
+}
+@keyframes oneGuidePulse {
+  50% { transform: scale(1.08); opacity: .45; }
+}
+body.fitness-app .affiliate-guide-head-v12 small {
+  display: block;
+  color: #f4a261;
+  font: 700 7.5px/1 var(--sans);
+  letter-spacing: .12em;
+}
+body.fitness-app .affiliate-guide-head-v12 strong {
+  display: block;
+  margin-top: 5px;
+  color: #f1f0ec;
+  font-size: 12px;
+}
+body.fitness-app .affiliate-guide-v12 p {
+  margin: 14px 0;
+  max-width: 52ch;
+  color: #9ba1a5;
+  font-size: 11px;
+  line-height: 1.55;
+}
+body.fitness-app .affiliate-guide-actions-v12 {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+body.fitness-app .affiliate-mini-action-v12 {
+  min-height: 30px;
+  padding: 0 9px;
+  border: 1px solid #313539;
+  border-radius: 5px;
+  background: #111315;
+  color: #d9ddda;
+  font: 700 8px/1 var(--sans);
+  cursor: pointer;
+}
+body.fitness-app .affiliate-mini-action-v12:hover {
+  border-color: #f4a261;
+  color: #ffc08a;
+}
+body.fitness-app .affiliate-stats-v12 {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  overflow: hidden;
+}
+body.fitness-app .affiliate-stats-v12 > div {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-width: 0;
+  padding: 14px 7px;
+  border-right: 1px solid #25282b;
+}
+body.fitness-app .affiliate-stats-v12 > div:last-child {
+  border-right: 0;
+}
+body.fitness-app .affiliate-stats-v12 strong {
+  color: #f3f1ed;
+  font: 660 22px/1 var(--sans);
+  letter-spacing: -.045em;
+}
+body.fitness-app .affiliate-stats-v12 span {
+  margin-top: 6px;
+  color: #737b80;
+  font-size: 7.5px;
+  text-transform: uppercase;
+}
+
+/* galería visual ejercicios */
+body.fitness-app .affiliate-section-head-v12 {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+body.fitness-app .affiliate-section-head-v12 small {
+  display: block;
+  color: #f4a261;
+  font: 740 7.5px/1 var(--sans);
+  letter-spacing: .13em;
+}
+body.fitness-app .affiliate-section-head-v12 strong {
+  display: block;
+  margin-top: 5px;
+  color: #f3f1ed;
+  font: 620 17px/1.1 var(--serif);
+}
+body.fitness-app .affiliate-section-head-v12 button {
+  border: 0;
+  background: none;
+  color: #8f969a;
+  font: 700 8px/1 var(--sans);
+  cursor: pointer;
+}
+body.fitness-app .affiliate-media-grid-v12 {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 9px;
+}
+body.fitness-app .affiliate-ex-card-v12 {
+  display: grid;
+  grid-template-columns: 116px minmax(0,1fr);
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #25282b;
+  border-radius: 10px;
+  background: #0d0e10;
+  color: #f4f4f1;
+  text-align: left;
+  cursor: pointer;
+}
+body.fitness-app .affiliate-ex-card-v12:hover {
+  border-color: #6f3516;
+  background: #111315;
+}
+body.fitness-app .affiliate-ex-media-v12 {
+  position: relative;
+  display: block;
+  height: 132px;
+  overflow: hidden;
+  background: #070809;
+}
+body.fitness-app .affiliate-ex-media-v12 img,
+body.fitness-app .affiliate-ex-media-v12 video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+body.fitness-app .affiliate-ex-media-v12 i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg,transparent,rgba(0,0,0,.32));
+}
+body.fitness-app .affiliate-ex-media-v12 > b {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--acc-ink, #090909);
+  background: #f4a261;
+  font-size: 9px;
+}
+body.fitness-app .affiliate-ex-media-v12.missing {
+  display: grid;
+  place-items: center;
+  color: #f4a261;
+}
+body.fitness-app .affiliate-ex-copy-v12 {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 10px 10px 10px 0;
+}
+body.fitness-app .affiliate-ex-copy-v12 small {
+  color: #f4a261;
+  font: 700 7px/1 var(--sans);
+  letter-spacing: .1em;
+}
+body.fitness-app .affiliate-ex-copy-v12 strong {
+  overflow: hidden;
+  color: #f2f0ec;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.fitness-app .affiliate-ex-copy-v12 span {
+  color: #7d8589;
+  font-size: 9px;
+}
+body.fitness-app .affiliate-ex-copy-v12 em {
+  margin-top: 5px;
+  color: #afb4b5;
+  font: 700 7.5px/1 var(--sans);
+  font-style: normal;
+  letter-spacing: .08em;
+}
+
+/* check-in + nutrición */
+body.fitness-app .affiliate-lower-grid-v12 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+body.fitness-app .affiliate-checkin-v12 {
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  padding: 17px;
+}
+body.fitness-app .affiliate-checkin-v12 > small,
+body.fitness-app .affiliate-nutrition-v12 small {
+  color: #f4a261;
+  font: 700 7.5px/1 var(--sans);
+  letter-spacing: .12em;
+}
+body.fitness-app .affiliate-checkin-v12 > strong,
+body.fitness-app .affiliate-nutrition-v12 strong {
+  color: #f2f0ec;
+  font: 620 17px/1.1 var(--serif);
+}
+body.fitness-app .affiliate-checkin-v12 > span {
+  max-width: 42ch;
+  color: #7f878b;
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+body.fitness-app .affiliate-nutrition-v12 {
+  position: relative;
+  min-height: 158px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #25282b;
+  border-radius: 10px;
+  background: #08090a;
+  text-align: left;
+  cursor: pointer;
+}
+body.fitness-app .affiliate-nutrition-v12 img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(.36) saturate(.7);
+}
+body.fitness-app .affiliate-nutrition-v12 > i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.2));
+}
+body.fitness-app .affiliate-nutrition-v12 > span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 6px;
+  max-width: 72%;
+  padding: 18px;
+}
+body.fitness-app .affiliate-nutrition-v12 em {
+  margin-top: 8px;
+  color: #c4c9c7;
+  font: 700 8px/1 var(--sans);
+  font-style: normal;
+}
+
+/* ---------- responsive v12 ---------- */
+@media (max-width: 760px) {
+  body.fitness-app #entry {
+    justify-content: flex-start;
+    overflow-y: auto;
+    padding: 72px 16px 24px;
+  }
+  body.fitness-app #entry .e-title {
+    font-size: clamp(40px,13vw,58px);
+  }
+  body.fitness-app #entry .e-sub {
+    font-size: 12px;
+  }
+  body.fitness-app .e-role-grid {
+    grid-template-columns: 1fr;
+  }
+  body.fitness-app .e-role-card {
+    grid-template-columns: 92px minmax(0,1fr) 22px;
+    min-height: 118px;
+  }
+  body.fitness-app .e-role-media,
+  body.fitness-app .e-role-dashboard {
+    width: 92px;
+    height: 94px;
+  }
+  body.fitness-app .e-role-copy strong {
+    font-size: 17px;
+  }
+
+  body.fitness-app.one-coach-mode #panel-nav {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+  body.fitness-app .affiliate-intro-v12 {
+    align-items: start;
+  }
+  body.fitness-app .affiliate-intro-v12 h3 {
+    max-width: 9ch;
+    font-size: 25px;
+  }
+  body.fitness-app .affiliate-session-v12,
+  body.fitness-app .affiliate-session-overlay-v12 {
+    min-height: 300px;
+  }
+  body.fitness-app .affiliate-session-overlay-v12 {
+    padding: 20px;
+  }
+  body.fitness-app .affiliate-session-overlay-v12 h2 {
+    font-size: 34px;
+  }
+  body.fitness-app .affiliate-guide-grid-v12,
+  body.fitness-app .affiliate-lower-grid-v12 {
+    grid-template-columns: 1fr;
+  }
+  body.fitness-app .affiliate-media-grid-v12 {
+    grid-template-columns: 1fr;
+  }
+  body.fitness-app .affiliate-ex-card-v12 {
+    grid-template-columns: 112px minmax(0,1fr);
+  }
+  body.fitness-app .affiliate-stats-v12 {
+    min-height: 82px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.fitness-app .e-role-media video,
+  body.fitness-app .affiliate-hero-video-v12,
+  body.fitness-app .affiliate-ex-media-v12 video {
+    display: none;
+  }
+  body.fitness-app .affiliate-guide-avatar-v12 i {
+    animation: none;
+  }
+}
+
+
+/* ============================================================
+   28 · BAYONA ONE v12 — BLACK WORLD + CLEAN AFFILIATE CANVAS
+   ============================================================ */
+body.fitness-app #mode-chip {
+  display: none !important;
+}
+
+/* El personaje queda como presencia visual, no rodeado por el dashboard legado. */
+body.fitness-app.one-athlete-mode #dash-hud {
+  display: none !important;
+}
+body.fitness-app.one-athlete-mode.dash-pc #scene-wrap {
+  background: #050505 !important;
+}
+
+/* La interfaz cliente manda en móvil: nada de media hoja + vacío encima. */
+@media (max-width: 900px) {
+  body.fitness-app.one-athlete-mode #scene-wrap {
+    display: none !important;
+  }
+  body.fitness-app.one-athlete-mode #drawer,
+  body.fitness-app.one-athlete-mode #drawer.open,
+  body.fitness-app.one-athlete-mode #drawer[data-section] {
+    top: var(--pro-top);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    border-radius: 0;
+    transform: none !important;
+    background: #050505;
+  }
+  body.fitness-app.one-athlete-mode .drawer-head {
+    min-height: 54px;
+    padding: 14px 18px 8px;
+  }
+  body.fitness-app.one-athlete-mode #panel-nav {
+    flex: 0 0 auto;
+    width: 100%;
+    border-radius: 0;
+  }
+  body.fitness-app.one-athlete-mode #drawer-body {
+    min-height: 0;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Más presencia del mundo/avatar sin competir con el contenido en escritorio. */
+@media (min-width: 1101px) {
+  body.fitness-app.one-athlete-mode.dash-pc #scene-wrap {
+    filter: saturate(.82) contrast(1.06);
+  }
+}
+
+
+/* ============================================================
+   BAYONA / PROPLAYER · biblioteca técnica privada v1
+   3.141 fichas; los MP4 se sirven desde private-trainingym/
+   y nunca se empaquetan ni cachean en el repositorio público.
+   ============================================================ */
+.proplayer-gateway{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  gap:18px;
+  align-items:center;
+  padding:20px;
+  margin:4px 0 22px;
+  border:1px solid #4b382a;
+  border-radius:16px;
+  background:
+    radial-gradient(circle at 88% 12%,rgba(215,151,93,.13),transparent 34%),
+    linear-gradient(145deg,#181b1f,#101316);
+}
+.proplayer-gateway-copy{min-width:0}
+.proplayer-gateway h3{margin:6px 0 7px;font-size:20px;letter-spacing:-.03em}
+.proplayer-gateway p{margin:0;color:#9da6ad;line-height:1.55;font-size:12px}
+.proplayer-gateway-stats{display:flex;gap:16px;align-items:center}
+.proplayer-gateway-stats span{display:grid;gap:2px;min-width:72px}
+.proplayer-gateway-stats strong{font-size:18px;color:#f0c49c;letter-spacing:-.03em}
+.proplayer-gateway-stats small{font-size:8px;letter-spacing:.13em;color:#7f8a92}
+.proplayer-kicker{
+  display:block;
+  color:#d5a171;
+  font-size:9px;
+  line-height:1.25;
+  font-weight:850;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+.proplayer-library{
+  width:min(100%,1600px);
+  margin:0 auto;
+  padding:2px 0 48px;
+  color:#f3f1ed;
+}
+.proplayer-hero{
+  position:relative;
+  overflow:hidden;
+  min-height:250px;
+  display:flex;
+  align-items:flex-end;
+  padding:clamp(24px,4vw,54px);
+  margin-bottom:18px;
+  border:1px solid #343a40;
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 82% 18%,rgba(213,153,96,.18),transparent 28%),
+    linear-gradient(145deg,#181d22 0%,#0c0f12 75%);
+}
+.proplayer-hero::after{
+  content:"";
+  position:absolute;
+  right:-70px;
+  top:-100px;
+  width:360px;
+  height:360px;
+  border:1px solid rgba(218,170,124,.2);
+  border-radius:50%;
+  box-shadow:0 0 0 54px rgba(218,170,124,.025),0 0 0 108px rgba(218,170,124,.018);
+  pointer-events:none;
+}
+.proplayer-hero-copy{position:relative;z-index:1;max-width:930px}
+.proplayer-title{
+  max-width:920px;
+  margin:14px 0 13px;
+  font-size:clamp(34px,5vw,72px);
+  line-height:.95;
+  letter-spacing:-.065em;
+  font-weight:820;
+}
+.proplayer-lead{
+  max-width:800px;
+  margin:0;
+  color:#a5adb4;
+  line-height:1.65;
+  font-size:13px;
+}
+.proplayer-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.proplayer-actions .btn.secondary,
+.proplayer-filter-actions .btn.secondary,
+.proplayer-pager .btn.secondary{
+  background:#20262c;
+  border-color:#394149;
+  color:#e8e9e9;
+}
+.proplayer-metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin:0 0 20px;
+}
+.proplayer-metric{
+  min-width:0;
+  padding:18px 20px;
+  border:1px solid #343a40;
+  border-radius:13px;
+  background:linear-gradient(145deg,#171c21,#111417);
+}
+.proplayer-metric-label{
+  display:block;
+  color:#7f8a92;
+  font-size:8px;
+  font-weight:850;
+  letter-spacing:.16em;
+}
+.proplayer-metric-value{
+  display:block;
+  margin:7px 0 2px;
+  color:#f0c29a;
+  font-size:clamp(23px,2.2vw,37px);
+  line-height:1;
+  letter-spacing:-.045em;
+}
+.proplayer-metric-note{color:#8e989f;font-size:9px}
+.proplayer-workspace{
+  display:grid;
+  grid-template-columns:260px minmax(0,1fr);
+  gap:20px;
+  align-items:start;
+}
+.proplayer-filters{
+  position:sticky;
+  top:18px;
+  padding:20px;
+  border:1px solid #353c43;
+  border-radius:15px;
+  background:#12171c;
+}
+.proplayer-filter-copy{
+  margin:8px 0 16px;
+  color:#8f9aa3;
+  font-size:10px;
+  line-height:1.5;
+}
+.proplayer-field{margin-top:12px}
+.proplayer-field label{
+  display:block;
+  margin-bottom:6px;
+  color:#87929a;
+  font-size:8px;
+  font-weight:850;
+  letter-spacing:.12em;
+}
+.proplayer-field input,
+.proplayer-field select{
+  width:100%;
+  min-height:40px;
+  padding:9px 10px;
+  border:1px solid #394149;
+  border-radius:9px;
+  background:#0c1115;
+  color:#edf0f1;
+  font:inherit;
+  font-size:11px;
+}
+.proplayer-field input:focus,
+.proplayer-field select:focus{
+  outline:1px solid #c99667;
+  outline-offset:1px;
+}
+.proplayer-filter-actions{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:8px;
+  margin-top:18px;
+}
+.proplayer-filter-actions .btn{width:100%}
+.proplayer-controls{
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+  align-items:center;
+  min-height:40px;
+  margin:0 0 12px;
+}
+.proplayer-count{
+  color:#a0a9af;
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:.03em;
+}
+.proplayer-state{
+  color:#d5a171;
+  font-size:9px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.proplayer-cards{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.proplayer-card{
+  min-width:0;
+  padding:13px;
+  border:1px solid #303840;
+  border-radius:13px;
+  background:linear-gradient(148deg,#171c21,#0f1215);
+  transition:border-color .2s ease,transform .2s ease;
+}
+.proplayer-card:hover{border-color:#5b4a3c;transform:translateY(-1px)}
+.proplayer-art{
+  position:relative;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  height:90px;
+  padding:11px;
+  margin-bottom:11px;
+  overflow:hidden;
+  border-radius:9px;
+  background:
+    radial-gradient(circle at 78% 34%,rgba(225,171,121,.19),transparent 35%),
+    linear-gradient(135deg,#2b2926,#172027);
+}
+.proplayer-art::after{
+  content:"";
+  position:absolute;
+  right:-22px;
+  bottom:-48px;
+  width:115px;
+  height:115px;
+  border:1px solid rgba(224,173,126,.15);
+  border-radius:50%;
+}
+.proplayer-art span{
+  position:relative;
+  z-index:1;
+  max-width:75%;
+  color:#d4aa84;
+  font-size:8px;
+  letter-spacing:.08em;
+}
+.proplayer-art strong{
+  position:relative;
+  z-index:1;
+  align-self:center;
+  color:#efbd8e;
+  font-size:36px;
+  line-height:1;
+  opacity:.75;
+}
+.proplayer-card h3{
+  min-height:2.6em;
+  margin:0 0 11px;
+  font-size:13px;
+  line-height:1.3;
+  letter-spacing:-.01em;
+}
+.proplayer-chips{display:flex;flex-wrap:wrap;gap:5px}
+.proplayer-chip{
+  display:inline-flex;
+  align-items:center;
+  min-height:21px;
+  padding:3px 6px;
+  border:1px solid #3b444b;
+  border-radius:6px;
+  color:#a9bbc4;
+  font-size:8px;
+  line-height:1.1;
+}
+.proplayer-chip.amber{color:#f0c39d;border-color:#725039;background:#211811}
+.proplayer-card-bottom{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:7px;
+  margin-top:13px;
+  padding-top:10px;
+  border-top:1px solid #2d3338;
+  color:#8f9aa1;
+  font-size:9px;
+}
+.proplayer-card-bottom button{
+  min-height:28px;
+  padding:5px 8px;
+  border:0;
+  border-radius:6px;
+  background:#29363c;
+  color:#dce7e7;
+  font:inherit;
+  font-size:8px;
+  font-weight:850;
+  letter-spacing:.06em;
+  cursor:pointer;
+}
+.proplayer-card-bottom button:disabled{opacity:.35;cursor:default}
+.proplayer-pager{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  margin:22px 0 0;
+}
+.proplayer-page-label{min-width:70px;text-align:center;color:#99a3aa;font-size:10px}
+.proplayer-disclaimer{
+  margin-top:18px;
+  padding:13px 15px;
+  border:1px solid #66523f;
+  border-radius:10px;
+  background:#211a14;
+  color:#c9b39e;
+  font-size:9px;
+  line-height:1.55;
+}
+.proplayer-empty,
+.proplayer-loading,
+.proplayer-load-error{
+  padding:28px;
+  border:1px solid #353c43;
+  border-radius:14px;
+  background:#12171c;
+  color:#aeb6bc;
+}
+.proplayer-empty{grid-column:1/-1;text-align:center}
+.proplayer-loading h3,
+.proplayer-load-error h3{margin:8px 0 10px;color:#f0eeea}
+.proplayer-loading p,
+.proplayer-load-error p{max-width:720px;color:#9aa4ab;line-height:1.6}
+.proplayer-load-error code{
+  display:block;
+  width:fit-content;
+  max-width:100%;
+  overflow:auto;
+  margin-top:12px;
+  padding:8px 10px;
+  border-radius:7px;
+  background:#090d10;
+  color:#c7a98d;
+}
+.proplayer-video-modal{min-width:min(760px,80vw)}
+.proplayer-video-title{margin:8px 0 12px;font-size:22px;letter-spacing:-.025em}
+.proplayer-video-meta{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.proplayer-video-modal video{
+  display:block;
+  width:100%;
+  max-height:62vh;
+  border-radius:10px;
+  background:#000;
+}
+.proplayer-video-state{margin:10px 0;color:#8f9aa1;font-size:9px}
+.proplayer-video-state.danger{color:#ffc08a}
+.proplayer-video-actions{display:flex;justify-content:flex-end;margin-top:12px}
+
+@media (min-width:901px){
+  body.fitness-app[data-section="library"] #scene-wrap{display:none!important}
+  body.fitness-app[data-section="library"] #dash-hud{display:none!important}
+  body.fitness-app #drawer[data-section="library"],
+  body.fitness-app #drawer[data-section="library"].open{
+    top:var(--pro-top);
+    left:var(--pro-rail);
+    right:0;
+    bottom:0;
+    width:auto;
+    max-width:none;
+    height:auto;
+  }
+  body.fitness-app #drawer[data-section="library"] #drawer-body{
+    width:100%;
+    max-width:none;
+    padding:20px 30px 70px;
+  }
+}
+@media (max-width:1180px){
+  .proplayer-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .proplayer-gateway{grid-template-columns:1fr auto}
+  .proplayer-gateway-stats{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .proplayer-gateway{grid-template-columns:1fr}
+  .proplayer-gateway-stats{grid-column:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+  .proplayer-workspace{display:block}
+  .proplayer-filters{position:static;margin-bottom:14px}
+  .proplayer-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .proplayer-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .proplayer-hero{min-height:220px;padding:24px 20px}
+  .proplayer-video-modal{min-width:0}
+}
+@media (max-width:520px){
+  .proplayer-cards{grid-template-columns:1fr}
+  .proplayer-controls{align-items:flex-start;flex-direction:column}
+  .proplayer-state{order:-1}
+  .proplayer-title{font-size:34px}
+  .proplayer-metrics{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .proplayer-card{transition:none}
+  .proplayer-card:hover{transform:none}
+}
+
+
+.fit-session-library{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:-2px 0 12px;
+  padding:9px 10px 9px 12px;
+  border:1px solid #3a332c;
+  border-radius:10px;
+  background:#17130f;
+  color:#a99b8e;
+  font-size:9px;
+}
+.fit-session-library .btn{
+  min-height:32px;
+  padding:7px 10px;
+  border-color:#5f4936;
+  background:#241a13;
+  color:#e6b98f;
+  font-size:8px;
+}
+
+/* PROPLAYER video modal: allow long Spanish exercise names and keep close visible. */
+body.fitness-app #modal-box:has(.proplayer-video-modal){
+  width:min(900px,94vw);
+  max-width:min(900px,94vw);
+}
+.proplayer-video-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:6px;
+}
+.proplayer-video-head .btn{
+  flex:0 0 auto;
+  min-height:32px;
+  padding:6px 10px;
+}
+.proplayer-video-title{
+  overflow-wrap:anywhere;
+  word-break:normal;
+  line-height:1.15;
+}
+
+
+/* PROPLAYER · constructor de rutinas Coach */
+.proplayer-card.selected-for-routine{
+  outline:1px solid var(--orange);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--orange) 38%,transparent),0 16px 44px rgba(0,0,0,.24);
+}
+.proplayer-add-routine{
+  min-height:32px;
+  border:1px solid color-mix(in srgb,var(--orange) 52%,var(--line));
+  background:color-mix(in srgb,var(--orange) 10%,transparent);
+  color:var(--text);
+  padding:6px 10px;
+  border-radius:999px;
+  font:700 10px/1 var(--mono,monospace);
+  letter-spacing:.08em;
+  cursor:pointer;
+}
+.proplayer-build-btn:disabled{opacity:.45;cursor:not-allowed}
+body.fitness-app #modal-box:has(.proplayer-routine-modal){
+  width:min(1080px,96vw);
+  max-width:min(1080px,96vw);
+  max-height:92dvh;
+  overflow:auto;
+}
+.proplayer-routine-modal h3{margin:6px 0 8px;font-size:clamp(24px,4vw,44px)}
+.proplayer-routine-copy{max-width:760px;color:var(--mute);line-height:1.55}
+.proplayer-routine-meta{
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(120px,.6fr) minmax(180px,1fr);
+  gap:10px;
+  margin:18px 0;
+}
+.proplayer-routine-meta label,.proplayer-routine-fields label{
+  display:grid;
+  gap:6px;
+  color:var(--mute);
+  font:700 9px/1.2 var(--mono,monospace);
+  letter-spacing:.08em;
+}
+.proplayer-routine-meta input,.proplayer-routine-meta select,
+.proplayer-routine-fields input,.proplayer-routine-fields select{
+  width:100%;
+  min-height:40px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--text);
+  border-radius:10px;
+  padding:8px 10px;
+}
+.proplayer-routine-list{display:grid;gap:10px}
+.proplayer-routine-row{
+  border:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel) 88%,transparent);
+  border-radius:14px;
+  padding:12px;
+}
+.proplayer-routine-row-head{
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+}
+.proplayer-routine-row-head span{color:var(--orange);font:700 11px/1 var(--mono,monospace)}
+.proplayer-routine-row-head strong{overflow-wrap:anywhere}
+.proplayer-routine-row-head small{color:var(--mute)}
+.proplayer-routine-fields{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(100px,1fr));
+  gap:8px;
+}
+.ppr-time-label{align-content:end}
+.ppr-time-label input{width:auto;min-height:auto}
+.proplayer-routine-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  position:sticky;
+  bottom:0;
+  margin-top:16px;
+  padding:12px 0 2px;
+  background:linear-gradient(to top,var(--bg) 72%,transparent);
+}
+@media(max-width:760px){
+  .proplayer-routine-meta{grid-template-columns:1fr 1fr}
+  .proplayer-routine-meta label:first-child{grid-column:1/-1}
+  .proplayer-routine-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .proplayer-routine-row-head{grid-template-columns:28px minmax(0,1fr)}
+  .proplayer-routine-row-head small{grid-column:2}
+  .proplayer-card-bottom{flex-wrap:wrap}
+}
+
+/* Routine Studio 2.0 · orden / duplicado / eliminación */
+.ppr-row-controls{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:5px;
+}
+.ppr-row-controls button{
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:color-mix(in srgb,var(--panel) 92%,transparent);
+  color:var(--text);
+  font:700 13px/1 var(--mono,monospace);
+  cursor:pointer;
+}
+.ppr-row-controls button:hover{
+  border-color:color-mix(in srgb,var(--orange) 64%,var(--line));
+  color:var(--orange);
+}
+.ppr-row-controls button:disabled{
+  opacity:.28;
+  cursor:not-allowed;
+}
+@media(max-width:760px){
+  .proplayer-routine-row-head{
+    grid-template-columns:28px minmax(0,1fr) auto;
+  }
+  .proplayer-routine-row-head small{grid-column:2}
+  .ppr-row-controls{
+    grid-column:3;
+    grid-row:1/3;
+    display:grid;
+    grid-template-columns:repeat(2,30px);
+  }
+}
+
+/* Coach Studio ONE · nube real + plantillas reutilizables */
+body.fitness-app .one-cloud-board,
+body.fitness-app .one-template-board{
+  border:1px solid #293236;
+  border-radius:10px;
+  background:#101416;
+  padding:18px;
+}
+body.fitness-app .one-cloud-board .one-panel-copy,
+body.fitness-app .one-template-board .one-panel-copy{
+  margin:0 0 14px;
+  color:#899599;
+  font-size:11px;
+  line-height:1.6;
+}
+body.fitness-app .one-cloud-client-list{
+  display:grid;
+  gap:1px;
+  margin-top:12px;
+  border:1px solid #293236;
+  border-radius:8px;
+  overflow:hidden;
+  background:#293236;
+}
+body.fitness-app .one-cloud-client-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:12px;
+  background:#0e1315;
+}
+body.fitness-app .one-cloud-client-row strong{
+  display:block;
+  color:#ece9e4;
+  font-size:11px;
+}
+body.fitness-app .one-cloud-client-row small{
+  display:block;
+  margin-top:4px;
+  color:#6f7e83;
+  font-size:8px;
+  letter-spacing:.08em;
+}
+body.fitness-app .one-template-top-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:12px;
+}
+body.fitness-app .one-template-list{
+  display:grid;
+  gap:1px;
+  overflow:hidden;
+  border:1px solid #293236;
+  border-radius:9px;
+  background:#293236;
+}
+body.fitness-app .one-template-row{
+  display:grid;
+  grid-template-columns:minmax(180px,1fr) auto;
+  gap:16px;
+  align-items:center;
+  padding:12px 14px;
+  background:#0e1315;
+}
+body.fitness-app .one-template-main{
+  min-width:0;
+}
+body.fitness-app .one-template-main strong{
+  display:block;
+  overflow-wrap:anywhere;
+  color:#ece9e4;
+  font-size:11.5px;
+}
+body.fitness-app .one-template-main small{
+  display:block;
+  margin-top:5px;
+  color:#718087;
+  font-size:9px;
+}
+body.fitness-app .one-template-actions{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:6px;
+}
+body.fitness-app .one-action.danger{
+  border-color:#5a3434;
+  color:#d9a0a0;
+}
+body.fitness-app .one-action.danger:hover{
+  border-color:#8d4a4a;
+  color:#ffc1c1;
+}
+@media(max-width:760px){
+  body.fitness-app .one-template-row{
+    grid-template-columns:1fr;
+    gap:10px;
+  }
+  body.fitness-app .one-template-actions{
+    justify-content:flex-start;
+  }
+  body.fitness-app .one-template-actions .one-action{
+    flex:1 1 110px;
+  }
+}
+
+
+/* ============================================================
+   31 · BAYONA ENTRY v13 — TRAINER / GYM APP GATE
+   Portal de producto: menos landing, más software de entrenamiento.
+   ============================================================ */
+body.fitness-app #entry {
+  padding: clamp(18px, 3vw, 36px);
+  background:
+    radial-gradient(circle at 18% 18%, rgba(244,162,97,.13), transparent 32%),
+    radial-gradient(circle at 88% 82%, rgba(255,255,255,.035), transparent 30%),
+    #050607;
+}
+body.fitness-app #entry .e-app-shell {
+  width: min(1180px, 100%);
+  min-height: min(760px, calc(100dvh - 48px));
+  margin: auto;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  border: 1px solid #23272a;
+  border-radius: 24px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.025), transparent 42%),
+    #090a0b;
+  box-shadow: 0 32px 90px rgba(0,0,0,.54), inset 0 1px rgba(255,255,255,.035);
+}
+body.fitness-app #entry .e-appbar {
+  min-height: 64px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-bottom: 1px solid #1c1f21;
+  background: rgba(6,7,8,.88);
+}
+body.fitness-app #entry .e-corner {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+body.fitness-app #entry .e-corner .brand-mark {
+  color: #f4a261;
+  font-size: 17px;
+}
+body.fitness-app #entry .e-corner .brand-name {
+  color: #f5f4ef;
+  font: 760 12px/1 var(--sans);
+  letter-spacing: .2em;
+}
+body.fitness-app #entry .e-app-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #767d81;
+  font: 700 8px/1 var(--sans);
+  letter-spacing: .12em;
+}
+body.fitness-app #entry .e-app-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f4a261;
+  box-shadow: 0 0 0 4px rgba(244,162,97,.08), 0 0 18px rgba(244,162,97,.34);
+}
+body.fitness-app #entry .e-app-status b {
+  padding: 6px 8px;
+  border: 1px solid #2a2e31;
+  border-radius: 999px;
+  color: #aeb3b6;
+  background: #0d0f10;
+  font: inherit;
+}
+body.fitness-app #entry .e-entry-layout {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0,.88fr) minmax(460px,1.12fr);
+}
+body.fitness-app #entry .e-entry-intro {
+  padding: clamp(42px,6vw,78px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 1px solid #1d2022;
+}
+body.fitness-app #entry .e-kicker,
+body.fitness-app #entry .e-title,
+body.fitness-app #entry .e-sub,
+body.fitness-app #entry .e-role-grid,
+body.fitness-app #entry .e-entry-foot {
+  width: auto;
+  margin-left: 0;
+  margin-right: 0;
+}
+body.fitness-app #entry .e-kicker {
+  color: #f4a261;
+  font: 760 9px/1.4 var(--sans);
+  letter-spacing: .16em;
+}
+body.fitness-app #entry .e-title {
+  max-width: 720px;
+  margin: 16px 0 0;
+  color: #f6f5f1;
+  font: 640 clamp(42px,5.3vw,72px)/.95 var(--serif);
+  letter-spacing: -.055em;
+}
+body.fitness-app #entry .e-title em {
+  color: #f4a261;
+}
+body.fitness-app #entry .e-sub {
+  max-width: 610px;
+  margin-top: 20px;
+  color: #8c9397;
+  font: 400 14px/1.65 var(--sans);
+}
+body.fitness-app #entry .e-system-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 28px;
+}
+body.fitness-app #entry .e-system-pills span {
+  padding: 8px 10px;
+  border: 1px solid #25292c;
+  border-radius: 999px;
+  background: #0c0e0f;
+  color: #9ca2a5;
+  font: 700 8px/1 var(--sans);
+  letter-spacing: .1em;
+}
+body.fitness-app #entry .e-entry-proof {
+  display: grid;
+  gap: 10px;
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #1d2022;
+}
+body.fitness-app #entry .e-entry-proof span {
+  color: #666d71;
+  font: 700 8px/1.4 var(--sans);
+  letter-spacing: .11em;
+}
+body.fitness-app #entry .e-entry-proof b {
+  display: inline-block;
+  width: 28px;
+  color: #f4a261;
+  font-weight: 800;
+}
+body.fitness-app #entry .e-role-panel {
+  min-width: 0;
+  padding: clamp(30px,4vw,48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 100% 0, rgba(244,162,97,.07), transparent 32%),
+    #08090a;
+}
+body.fitness-app #entry .e-role-panel-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+body.fitness-app #entry .e-role-panel-head div {
+  display: grid;
+  gap: 5px;
+}
+body.fitness-app #entry .e-role-panel-head small,
+body.fitness-app #entry .e-role-panel-head > span {
+  color: #5d6468;
+  font: 750 8px/1 var(--sans);
+  letter-spacing: .14em;
+}
+body.fitness-app #entry .e-role-panel-head strong {
+  color: #e8e7e3;
+  font: 600 20px/1.15 var(--serif);
+  letter-spacing: -.02em;
+}
+body.fitness-app #entry .e-role-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 0;
+}
+body.fitness-app #entry .e-role-card {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #24282b;
+  border-radius: 16px;
+  background: #0c0e0f;
+  text-align: left;
+  color: #f3f2ee;
+  transition: transform .2s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+body.fitness-app #entry .e-role-card:hover {
+  transform: translateY(-2px);
+  border-color: #5d351f;
+  background: #101214;
+  box-shadow: 0 15px 32px rgba(0,0,0,.2);
+}
+body.fitness-app #entry .e-role-card[aria-pressed="true"] {
+  transform: none;
+  border-color: #8f4318;
+  background: #111213;
+  box-shadow: inset 3px 0 #f4a261;
+}
+body.fitness-app #entry .e-role-card[aria-pressed="true"]::after {
+  content: "ÚLTIMO ACCESO";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 7px;
+  border: 1px solid rgba(244,162,97,.28);
+  border-radius: 999px;
+  background: #17100b;
+  color: #f4a261;
+  font: 800 7px/1 var(--sans);
+  letter-spacing: .11em;
+}
+body.fitness-app #entry .e-role-card[aria-pressed="true"] .e-role-topline em {
+  visibility: hidden;
+}
+body.fitness-app #entry .e-role-topline {
+  min-height: 36px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #202427;
+  background: rgba(255,255,255,.012);
+}
+body.fitness-app #entry .e-role-topline small,
+body.fitness-app #entry .e-role-topline em {
+  color: #737a7e;
+  font: 760 7.5px/1 var(--sans);
+  letter-spacing: .13em;
+  font-style: normal;
+}
+body.fitness-app #entry .e-role-topline small {
+  color: #f4a261;
+}
+body.fitness-app #entry .e-role-body {
+  min-height: 134px;
+  display: grid;
+  grid-template-columns: 118px minmax(0,1fr) 24px;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+}
+body.fitness-app #entry .e-role-card > b {
+  display: none;
+}
+body.fitness-app #entry .e-role-body > b {
+  justify-self: end;
+  color: #f4a261;
+  font: 500 22px/1 var(--sans);
+}
+body.fitness-app #entry .e-role-media,
+body.fitness-app #entry .e-role-dashboard {
+  width: 118px;
+  height: 108px;
+  border-radius: 10px;
+}
+body.fitness-app #entry .e-role-media {
+  border: 1px solid #222629;
+}
+body.fitness-app #entry .e-role-media video {
+  filter: saturate(.72) contrast(1.08) brightness(.82);
+}
+body.fitness-app #entry .e-role-dashboard {
+  grid-template-columns: 1.25fr .75fr;
+  grid-template-rows: repeat(3,1fr);
+  gap: 5px;
+  padding: 8px;
+  border-color: #292e31;
+  background:
+    linear-gradient(180deg, rgba(244,162,97,.08), transparent 42%),
+    #080a0b;
+}
+body.fitness-app #entry .e-role-dashboard i {
+  position: relative;
+  border-color: #2a2f32;
+  background: linear-gradient(180deg,#15191b,#0f1214);
+}
+body.fitness-app #entry .e-role-dashboard i:first-child::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  bottom: 8px;
+  height: 34%;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg,#f4a261 22%,#713415 22% 43%,#f4a261 43% 67%,#713415 67%);
+  opacity: .7;
+}
+body.fitness-app #entry .e-role-copy {
+  gap: 7px;
+}
+body.fitness-app #entry .e-role-copy strong {
+  color: #f4f2ed;
+  font: 620 19px/1.08 var(--serif);
+}
+body.fitness-app #entry .e-role-copy > span:not(.e-role-tags) {
+  max-width: 300px;
+  color: #777f83;
+  font: 500 10px/1.5 var(--sans);
+}
+body.fitness-app #entry .e-role-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+body.fitness-app #entry .e-role-tags i {
+  padding: 5px 6px;
+  border: 1px solid #24292c;
+  border-radius: 4px;
+  color: #646c70;
+  background: #0a0c0d;
+  font: 760 7px/1 var(--sans);
+  letter-spacing: .08em;
+  font-style: normal;
+}
+body.fitness-app #entry .e-role-note {
+  margin-top: 13px;
+  color: #626a6e;
+  font: 500 9px/1.45 var(--sans);
+}
+body.fitness-app #entry .e-role-note span {
+  color: #f4a261;
+}
+body.fitness-app #entry .e-entry-foot {
+  min-height: 46px;
+  margin-top: 0;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-top: 1px solid #1c1f21;
+  color: #51585c;
+  background: #070809;
+  font: 720 7.5px/1 var(--sans);
+  letter-spacing: .11em;
+}
+body.fitness-app #entry .e-entry-foot span:first-child {
+  color: #8a9194;
+}
+
+@media (max-width: 900px) {
+  body.fitness-app #entry .e-entry-layout {
+    grid-template-columns: 1fr;
+  }
+  body.fitness-app #entry .e-entry-intro {
+    padding: 38px 30px 30px;
+    border-right: 0;
+    border-bottom: 1px solid #1d2022;
+  }
+  body.fitness-app #entry .e-title {
+    max-width: 760px;
+    font-size: clamp(40px,8vw,62px);
+  }
+  body.fitness-app #entry .e-entry-proof {
+    grid-template-columns: repeat(3,1fr);
+    gap: 12px;
+  }
+  body.fitness-app #entry .e-role-panel {
+    padding: 28px 30px 34px;
+  }
+}
+
+@media (max-width: 620px) {
+  body.fitness-app #entry {
+    justify-content: flex-start;
+    padding: 0;
+    background: #060708;
+  }
+  body.fitness-app #entry .e-app-shell {
+    min-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  body.fitness-app #entry .e-appbar {
+    min-height: 56px;
+    padding: 0 16px;
+  }
+  body.fitness-app #entry .e-app-status span {
+    display: none;
+  }
+  body.fitness-app #entry .e-entry-intro {
+    padding: 28px 16px 22px;
+  }
+  body.fitness-app #entry .e-title {
+    margin-top: 12px;
+    font-size: clamp(36px,11.4vw,50px);
+  }
+  body.fitness-app #entry .e-sub {
+    margin-top: 14px;
+    font-size: 12px;
+  }
+  body.fitness-app #entry .e-system-pills {
+    margin-top: 18px;
+    gap: 5px;
+  }
+  body.fitness-app #entry .e-system-pills span {
+    padding: 7px 8px;
+    font-size: 7px;
+  }
+  body.fitness-app #entry .e-entry-proof {
+    margin-top: 20px;
+    padding-top: 16px;
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  body.fitness-app #entry .e-role-panel {
+    padding: 22px 12px 26px;
+  }
+  body.fitness-app #entry .e-role-panel-head {
+    padding: 0 4px;
+  }
+  body.fitness-app #entry .e-role-panel-head > span {
+    display: none;
+  }
+  body.fitness-app #entry .e-role-panel-head strong {
+    font-size: 18px;
+  }
+  body.fitness-app #entry .e-role-card[aria-pressed="true"]::after {
+    top: 10px;
+    right: 10px;
+    font-size: 6.5px;
+  }
+  body.fitness-app #entry .e-role-body {
+    min-height: 116px;
+    grid-template-columns: 82px minmax(0,1fr) 18px;
+    gap: 10px;
+    padding: 10px;
+  }
+  body.fitness-app #entry .e-role-media,
+  body.fitness-app #entry .e-role-dashboard {
+    width: 82px;
+    height: 86px;
+  }
+  body.fitness-app #entry .e-role-copy strong {
+    font-size: 16px;
+  }
+  body.fitness-app #entry .e-role-copy > span:not(.e-role-tags) {
+    font-size: 9px;
+  }
+  body.fitness-app #entry .e-role-tags {
+    display: none;
+  }
+  body.fitness-app #entry .e-entry-foot {
+    min-height: 42px;
+    padding: 0 16px;
+  }
+  body.fitness-app #entry .e-entry-foot span:nth-child(2) {
+    display: none;
+  }
+}
+
+
+/* ============================================================
+   32 · COACH STUDIO — OPERATING DASHBOARD
+   Primero acción y clientes; configuración y nube quedan después.
+   ============================================================ */
+body.fitness-app .one-coach-ops {
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: auto minmax(180px,1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #293236;
+  border-radius: 10px;
+  background:
+    linear-gradient(90deg, rgba(213,160,119,.055), transparent 30%),
+    #0c1012;
+}
+body.fitness-app .one-coach-ops-context {
+  min-width: 128px;
+  display: grid;
+  gap: 5px;
+  padding-right: 18px;
+  border-right: 1px solid #273034;
+}
+body.fitness-app .one-coach-ops-context > strong {
+  color: #e9e5df;
+  font: 700 10px/1 var(--mono);
+  letter-spacing: .08em;
+}
+body.fitness-app .one-coach-ops-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+body.fitness-app .one-coach-ops-copy > strong {
+  color: #f2eee8;
+  font: 620 14px/1.15 var(--sans);
+  letter-spacing: -.015em;
+}
+body.fitness-app .one-coach-ops-copy > span {
+  overflow: hidden;
+  color: #77858a;
+  font: 500 9px/1.4 var(--sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.fitness-app .one-coach-ops-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+body.fitness-app .one-coach-ops .one-action {
+  margin: 0;
+  white-space: nowrap;
+}
+body.fitness-app .one-metric {
+  position: relative;
+}
+body.fitness-app .one-metric.copper::before,
+body.fitness-app .one-metric.warn::before,
+body.fitness-app .one-metric.danger::before,
+body.fitness-app .one-metric.ok::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+}
+body.fitness-app .one-metric.copper::before { background: #d5a077; }
+body.fitness-app .one-metric.warn::before { background: #c48a45; }
+body.fitness-app .one-metric.danger::before { background: #c56f68; }
+body.fitness-app .one-metric.ok::before { background: #668b78; }
+body.fitness-app .one-metric.danger .one-metric-value { color: #efb0aa; }
+body.fitness-app .one-metric.warn .one-metric-value { color: #e3bd88; }
+
+@media (max-width: 900px) {
+  body.fitness-app .one-coach-ops {
+    grid-template-columns: auto 1fr;
+  }
+  body.fitness-app .one-coach-ops-actions {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+  }
+  body.fitness-app .one-coach-ops-actions .one-action {
+    flex: 1 1 0;
+  }
+}
+@media (max-width: 620px) {
+  body.fitness-app .one-coach-ops {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 12px;
+  }
+  body.fitness-app .one-coach-ops-context {
+    min-width: 0;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 0 0 9px;
+    border-right: 0;
+    border-bottom: 1px solid #273034;
+  }
+  body.fitness-app .one-coach-ops-context > strong {
+    justify-self: end;
+  }
+  body.fitness-app .one-coach-ops-copy > span {
+    white-space: normal;
+  }
+  body.fitness-app .one-coach-ops-actions {
+    display: grid;
+    grid-template-columns: 1.35fr .8fr .8fr;
+  }
+  body.fitness-app .one-coach-ops-actions .one-action {
+    min-width: 0;
+    padding-inline: 7px;
+    font-size: 7.5px;
+  }
+}
+
+/* ============================================================
+   33 · BAYONA ENTRY v13.1 — QUICK RESUME / APP KEYBOARD
+   ============================================================ */
+body.fitness-app #entry .e-quick-resume[hidden] {
+  display: none !important;
+}
+body.fitness-app #entry .e-quick-resume {
+  width: 100%;
+  min-height: 52px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid rgba(244,162,97,.38);
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, rgba(244,162,97,.10), transparent 58%),
+    #0d0f10;
+  color: #f2f0eb;
+  text-align: left;
+  cursor: pointer;
+}
+body.fitness-app #entry .e-quick-resume:hover,
+body.fitness-app #entry .e-quick-resume:focus-visible {
+  border-color: #f4a261;
+  background:
+    linear-gradient(90deg, rgba(244,162,97,.16), transparent 64%),
+    #101214;
+  outline: none;
+}
+body.fitness-app #entry .e-quick-resume > span {
+  display: grid;
+  gap: 4px;
+}
+body.fitness-app #entry .e-quick-resume small {
+  color: #787f83;
+  font: 760 7px/1 var(--sans);
+  letter-spacing: .14em;
+}
+body.fitness-app #entry .e-quick-resume strong {
+  color: #f4a261;
+  font: 760 10px/1 var(--sans);
+  letter-spacing: .08em;
+}
+body.fitness-app #entry .e-quick-resume kbd,
+body.fitness-app #entry .e-role-topline kbd {
+  min-width: 24px;
+  min-height: 22px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 6px;
+  border: 1px solid #30363a;
+  border-bottom-color: #1c2022;
+  border-radius: 6px;
+  background: #111416;
+  color: #949ca0;
+  font: 760 8px/1 var(--mono);
+  box-shadow: inset 0 1px rgba(255,255,255,.035);
+}
+body.fitness-app #entry .e-role-topline > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+body.fitness-app #entry .e-role-topline > span > em {
+  color: #737a7e;
+  font: 760 7.5px/1 var(--sans);
+  letter-spacing: .13em;
+  font-style: normal;
+}
+@media (pointer: coarse), (max-width: 620px) {
+  body.fitness-app #entry .e-role-topline kbd {
+    display: none;
+  }
+}
+
+/* Entry v13.2 · proporción desktop + PWA instalada más directa */
+@media (min-width: 901px) {
+  body.fitness-app #entry .e-entry-layout {
+    grid-template-columns: minmax(0,1.04fr) minmax(500px,.96fr);
+  }
+  body.fitness-app #entry .e-entry-intro {
+    padding: clamp(38px,4.2vw,58px);
+  }
+  body.fitness-app #entry .e-title {
+    font-size: clamp(42px,4.8vw,68px);
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
+body.fitness-app.pwa-shell-entry #entry .e-app-shell {
+  min-height: min(700px, calc(100dvh - 32px));
+}
+@media (max-width: 620px) {
+  body.fitness-app.pwa-shell-entry #entry .e-entry-intro {
+    padding: 22px 16px 16px;
+  }
+  body.fitness-app.pwa-shell-entry #entry .e-title {
+    max-width: 340px;
+    font-size: clamp(30px,9vw,38px);
+    line-height: .98;
+  }
+  body.fitness-app.pwa-shell-entry #entry .e-sub {
+    display: none;
+  }
+  body.fitness-app.pwa-shell-entry #entry .e-system-pills {
+    margin-top: 14px;
+  }
+  body.fitness-app.pwa-shell-entry #entry .e-entry-proof {
+    display: none;
+  }
+  body.fitness-app.pwa-shell-entry #entry .e-role-panel {
+    padding-top: 18px;
+  }
+}
+
+/* ============================================================
+   34 · ATHLETE HOME v2 — HOY PRIMERO
+   La acción del día domina; PROPLAYER queda como herramienta.
+   ============================================================ */
+body.fitness-app .today-recovery-card,
+body.fitness-app .today-workout-card {
+  border-color: #5b381e;
+  background:
+    radial-gradient(circle at 92% 10%, rgba(244,162,97,.09), transparent 30%),
+    linear-gradient(145deg,#121416,#0d0f10);
+}
+body.fitness-app .today-recovery-card {
+  box-shadow: inset 3px 0 #f4a261;
+}
+body.fitness-app .today-workout-card {
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 1px rgba(255,255,255,.025);
+}
+body.fitness-app .today-workout-card::before {
+  content: "HOY";
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 7px;
+  border: 1px solid rgba(244,162,97,.25);
+  border-radius: 999px;
+  background: rgba(244,162,97,.07);
+  color: #f4a261;
+  font: 800 7px/1 var(--sans);
+  letter-spacing: .12em;
+}
+body.fitness-app .today-workout-card h4 {
+  padding-right: 44px;
+  font-size: 17px;
+}
+body.fitness-app .today-workout-card .btn-primary {
+  min-height: 44px;
+  font-weight: 800;
+}
+body.fitness-app .proplayer-gateway {
+  margin-top: 18px;
+}
+@media (max-width: 620px) {
+  body.fitness-app .proplayer-gateway {
+    padding: 14px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+  body.fitness-app .proplayer-gateway h3 {
+    margin: 4px 0 5px;
+    font-size: 15px;
+  }
+  body.fitness-app .proplayer-gateway p {
+    display: none;
+  }
+  body.fitness-app .proplayer-gateway-stats {
+    gap: 8px;
+  }
+  body.fitness-app .proplayer-gateway-stats strong {
+    font-size: 14px;
+  }
+  body.fitness-app .proplayer-gateway-stats small {
+    font-size: 6.5px;
+  }
+}
+
+/* ============================================================
+   35 · BAYONA USER HOME v3 — CASA / LESS IS MORE
+   ============================================================ */
+body.fitness-app.one-athlete-mode #drawer[data-section="hoy"] #drawer-body{
+  padding-top:18px;
+}
+.fit-app-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:18px;
+  padding:4px 2px 18px;
+}
+.fit-app-head>div{
+  min-width:0;
+}
+.fit-app-head small{
+  display:block;
+  color:#676f73;
+  font:750 8px/1.2 var(--sans);
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.fit-app-head h2{
+  margin:8px 0 6px;
+  color:#f4f2ed;
+  font:650 clamp(28px,7vw,40px)/.98 var(--serif);
+  letter-spacing:-.045em;
+}
+.fit-app-head>div>span{
+  display:block;
+  max-width:300px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  color:#8b9397;
+  font:720 8px/1.35 var(--sans);
+  letter-spacing:.1em;
+}
+.fit-profile-chip{
+  width:46px;
+  height:46px;
+  flex:0 0 auto;
+  display:grid;
+  place-items:center;
+  padding:0;
+  overflow:hidden;
+  border:1px solid #30363a;
+  border-radius:14px;
+  background:#101315;
+  color:#f4a261;
+  cursor:pointer;
+}
+.fit-profile-chip img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.fit-profile-chip span{
+  font:700 16px/1 var(--serif);
+}
+.fit-first-guide{
+  display:grid;
+  grid-template-columns:auto repeat(3,1fr);
+  gap:8px;
+  align-items:center;
+  margin-bottom:14px;
+  padding:10px 12px;
+  border:1px solid #252a2d;
+  border-radius:12px;
+  background:#0d1011;
+}
+.fit-first-guide>strong{
+  color:#f4a261;
+  font:800 7px/1 var(--sans);
+  letter-spacing:.13em;
+}
+.fit-first-guide>span{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:#7e878b;
+  font:650 8px/1.2 var(--sans);
+  white-space:nowrap;
+}
+.fit-first-guide i{
+  width:17px;
+  height:17px;
+  display:grid;
+  place-items:center;
+  border:1px solid #353b3f;
+  border-radius:50%;
+  color:#aeb4b7;
+  font:800 7px/1 var(--sans);
+  font-style:normal;
+}
+.fit-mood{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:14px;
+  padding:12px 14px;
+  border:1px solid #24292c;
+  border-radius:14px;
+  background:#0d0f10;
+}
+.fit-mood>div:first-child{
+  display:grid;
+  gap:3px;
+}
+.fit-mood strong{
+  color:#e8e6e1;
+  font:650 11px/1.2 var(--sans);
+}
+.fit-mood small{
+  color:#687074;
+  font:500 8px/1.2 var(--sans);
+}
+.fit-mood-row{
+  display:flex;
+  gap:5px;
+}
+.fit-mood-btn{
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border:1px solid transparent;
+  border-radius:10px;
+  background:#121517;
+  font-size:16px;
+  cursor:pointer;
+  filter:saturate(.72);
+}
+.fit-mood-btn:hover,
+.fit-mood-btn:focus-visible,
+.fit-mood-btn[aria-pressed="true"]{
+  border-color:#6a4024;
+  background:#17191a;
+  outline:none;
+}
+.fit-mood-btn[aria-pressed="true"]{
+  box-shadow:inset 0 -2px #f4a261;
+}
+.fit-today-hero{
+  position:relative;
+  overflow:hidden;
+  min-height:205px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:20px;
+  border:1px solid #3a2b20;
+  border-radius:20px;
+  background:
+    radial-gradient(circle at 82% 20%,rgba(244,162,97,.17),transparent 28%),
+    linear-gradient(145deg,#141719,#0d0f10 66%);
+  box-shadow:inset 0 1px rgba(255,255,255,.025);
+}
+.fit-today-hero::after{
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  right:-54px;
+  top:-64px;
+  border:1px solid rgba(244,162,97,.14);
+  border-radius:50%;
+  box-shadow:
+    0 0 0 26px rgba(244,162,97,.025),
+    0 0 0 52px rgba(244,162,97,.012);
+  pointer-events:none;
+}
+.fit-today-top{
+  position:absolute;
+  top:16px;
+  left:18px;
+  right:18px;
+  display:flex;
+  justify-content:space-between;
+  color:#f4a261;
+  font:850 8px/1 var(--sans);
+  letter-spacing:.15em;
+}
+.fit-today-hero h3{
+  position:relative;
+  z-index:1;
+  max-width:80%;
+  margin:0;
+  color:#f5f3ee;
+  font:640 clamp(26px,7.5vw,38px)/1 var(--serif);
+  letter-spacing:-.04em;
+}
+.fit-today-hero p{
+  position:relative;
+  z-index:1;
+  margin:8px 0 16px;
+  color:#899195;
+  font:520 10px/1.4 var(--sans);
+}
+.fit-today-action{
+  position:relative;
+  z-index:1;
+  width:max-content;
+  min-height:42px;
+  padding:0 16px;
+  border:1px solid #f4a261;
+  border-radius:12px;
+  background:#f4a261;
+  color:#090a0b;
+  font:850 8px/1 var(--sans);
+  letter-spacing:.1em;
+  cursor:pointer;
+}
+.fit-house-title,
+.fit-week-title{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:12px;
+  margin:22px 2px 10px;
+}
+.fit-house-title span,
+.fit-week-title span{
+  color:#8a9296;
+  font:800 8px/1 var(--sans);
+  letter-spacing:.14em;
+}
+.fit-house-title small{
+  color:#555d61;
+  font:500 8px/1 var(--sans);
+}
+.fit-room-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.fit-room{
+  min-height:112px;
+  display:grid;
+  grid-template-columns:36px 1fr 18px;
+  align-items:center;
+  gap:10px;
+  padding:14px;
+  border:1px solid #24292c;
+  border-radius:16px;
+  background:#0d1011;
+  color:#e9e7e2;
+  text-align:left;
+  cursor:pointer;
+}
+.fit-room:hover,
+.fit-room:focus-visible{
+  border-color:#624024;
+  background:#111415;
+  outline:none;
+}
+.fit-room-icon{
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border:1px solid #2b3033;
+  border-radius:10px;
+  color:#f4a261;
+  background:#111416;
+}
+.fit-room-icon svg,
+.fit-room>b svg{
+  width:17px;
+  height:17px;
+}
+.fit-room>span:nth-child(2){
+  min-width:0;
+  display:grid;
+  gap:5px;
+}
+.fit-room strong{
+  color:#efede8;
+  font:650 13px/1.1 var(--sans);
+}
+.fit-room small{
+  color:#687074;
+  font:500 8px/1.25 var(--sans);
+}
+.fit-room>b{
+  justify-self:end;
+  color:#596064;
+}
+body.fitness-app.one-athlete-mode #panel-nav{
+  grid-template-columns:repeat(4,1fr) !important;
+}
+body.fitness-app.one-athlete-mode #panel-nav .rail-btn span{
+  font-size:8px;
+}
+@media(max-width:620px){
+  .fit-first-guide{
+    grid-template-columns:1fr 1fr 1fr;
+  }
+  .fit-first-guide>strong{
+    grid-column:1/-1;
+  }
+  .fit-mood{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .fit-mood-row{
+    width:100%;
+    justify-content:space-between;
+  }
+  .fit-mood-btn{
+    width:42px;
+    height:40px;
+    font-size:17px;
+  }
+  .fit-room{
+    min-height:102px;
+    grid-template-columns:34px 1fr;
+  }
+  .fit-room>b{
+    display:none;
+  }
+}
+
+/* ============================================================
+   36 · PROFILE v2 — PLAN / MEDIDAS / FOTOS EN UN SOLO LUGAR
+   ============================================================ */
+.profile-v2-head{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:4px 2px 18px;
+}
+.profile-v2-avatar{
+  width:58px;height:58px;flex:0 0 auto;display:grid;place-items:center;
+  overflow:hidden;border:1px solid #343a3e;border-radius:18px;
+  background:#111416;color:#f4a261;font:700 20px/1 var(--serif);
+}
+.profile-v2-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-v2-head>div:last-child{min-width:0}
+.profile-v2-head small{
+  display:block;color:#6d7579;font:800 7px/1 var(--sans);letter-spacing:.14em
+}
+.profile-v2-head h2{
+  margin:7px 0 4px;color:#f4f2ed;font:650 28px/1 var(--serif);letter-spacing:-.035em
+}
+.profile-v2-head p{
+  margin:0;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:#81898d;font:600 9px/1.3 var(--sans)
+}
+.profile-v2-section{
+  padding:0 !important;overflow:hidden;border-color:#252a2d !important;background:#0d1011 !important
+}
+.profile-v2-section+ .profile-v2-section{margin-top:10px}
+.profile-v2-section summary{
+  min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:0 16px;cursor:pointer;list-style:none
+}
+.profile-v2-section summary::-webkit-details-marker{display:none}
+.profile-v2-section summary>span{display:grid;gap:5px}
+.profile-v2-section summary small{
+  color:#676f73;font:800 7px/1 var(--sans);letter-spacing:.14em
+}
+.profile-v2-section summary strong{
+  color:#e9e7e2;font:650 13px/1.2 var(--sans)
+}
+.profile-v2-section summary>b{
+  color:#f4a261;font:800 8px/1 var(--sans);letter-spacing:.08em
+}
+.profile-v2-section[open] summary{border-bottom:1px solid #22272a}
+.profile-v2-form,
+.profile-v2-measure-form{
+  padding:14px 16px 16px
+}
+.profile-v2-form>label,
+.profile-v2-measure-form>label{
+  margin-top:12px
+}
+.profile-v2-note{
+  margin:0 0 12px;color:#727b7f;font:500 9px/1.5 var(--sans)
+}
+.profile-v2-measure-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+}
+.profile-v2-measure{
+  min-height:58px;margin:0 !important;padding:10px 11px;display:grid !important;
+  grid-template-columns:1fr 68px;align-items:center;gap:8px;
+  border:1px solid #24292c;border-radius:12px;background:#101315
+}
+.profile-v2-measure>span{
+  display:grid;gap:4px;color:#d8d6d1;font:700 9px/1 var(--sans)
+}
+.profile-v2-measure small{
+  color:#5f686c;font:600 7px/1 var(--sans);letter-spacing:.06em
+}
+.profile-v2-measure input{
+  width:100%;height:34px;padding:0 7px;border:1px solid #30363a;border-radius:9px;
+  background:#0b0d0e;color:#f2f0eb;text-align:right;font:700 11px/1 var(--mono)
+}
+.profile-v2-measure-history{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:0 16px 16px;
+  border:1px solid #24292c;border-radius:12px;overflow:hidden;background:#24292c
+}
+.profile-v2-measure-history>div{
+  display:grid;gap:4px;padding:11px;background:#0f1213
+}
+.profile-v2-measure-history span{
+  color:#626b70;font:750 7px/1 var(--sans);letter-spacing:.1em
+}
+.profile-v2-measure-history strong{
+  color:#e8e6e1;font:700 11px/1 var(--sans)
+}
+.profile-v2-measure-history small{
+  color:#737c80;font:500 7.5px/1.2 var(--sans)
+}
+.profile-v2-photo-actions{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 16px 14px
+}
+.profile-v2-photo-actions .btn{min-width:0;font-size:8px}
+.profile-v2-photo-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 16px 16px
+}
+.profile-v2-photo-strip figure{
+  margin:0;overflow:hidden;border:1px solid #252a2d;border-radius:10px;background:#0b0d0e
+}
+.profile-v2-photo-strip img{
+  width:100%;aspect-ratio:3/4;display:block;object-fit:cover
+}
+.profile-v2-photo-strip figcaption{
+  padding:6px;color:#687074;font:600 7px/1 var(--sans);text-align:center
+}
+.profile-v2-train{margin-top:10px}
+@media(max-width:620px){
+  .profile-v2-measure-grid{grid-template-columns:1fr}
+  .profile-v2-measure-history{grid-template-columns:1fr 1fr}
+}
+
+
+/* ============================================================
+   36 · BAYONA DAY / LIGHT
+   El modo claro no invierte colores: redefine tokens y superficies clave.
+   ============================================================ */
+html[data-surface-theme="light"] body.fitness-app {
+  --fit-bg:#f3f0e9;
+  --fit-surface:#fffdf9;
+  --fit-ink:#181818;
+  --fit-muted:#6f6b65;
+  --fit-line:#d9d3ca;
+  --fit-dark:#201d19;
+  --fit-accent:#ef6200;
+
+  --paper:#f3f0e9;
+  --paper-2:#fffdf9;
+  --panel:#fffdf9;
+  --ink:#181818;
+  --ink-soft:#6f6b65;
+  --mute:#6f6b65;
+  --hair:#d9d3ca;
+  --hair-strong:#bdb6ab;
+  --orange:#ef6200;
+  --acc-2:#ef6200;
+  --acc-ink:#fff;
+
+  --one-coach-bg:#f3f0e9;
+  --one-coach-surface:#fffdf9;
+  --one-coach-surface-2:#f0ece5;
+  --one-coach-line:#d9d3ca;
+  --one-coach-ink:#181818;
+  --one-coach-muted:#6f6b65;
+
+  --danger:#b42318;
+  --ok:#187a43;
+  --warn:#986400;
+
+  color-scheme:light;
+  background: var(--fit-bg);
+  color: var(--fit-ink);
+}
+
+html[data-surface-theme="light"] body.fitness-app #scene-wrap {
+  background:#e9e3da;
+}
+html[data-surface-theme="light"] body.fitness-app #scene-vignette {
+  opacity:.18;
+}
+html[data-surface-theme="light"] body.fitness-app #topbar,
+html[data-surface-theme="light"] body.fitness-app #drawer,
+html[data-surface-theme="light"] body.fitness-app #panel-nav,
+html[data-surface-theme="light"] body.fitness-app #panel-foot {
+  background:#fffdf9;
+  color:#181818;
+  border-color:#d9d3ca;
+}
+html[data-surface-theme="light"] body.fitness-app .rail-btn,
+html[data-surface-theme="light"] body.fitness-app .chip,
+html[data-surface-theme="light"] body.fitness-app .card,
+html[data-surface-theme="light"] body.fitness-app .fit-room,
+html[data-surface-theme="light"] body.fitness-app .fit-session-card,
+html[data-surface-theme="light"] body.fitness-app .fit-week-day,
+html[data-surface-theme="light"] body.fitness-app .one-metric,
+html[data-surface-theme="light"] body.fitness-app .one-coach-ops,
+html[data-surface-theme="light"] body.fitness-app .one-coach-hero,
+html[data-surface-theme="light"] body.fitness-app .one-roster,
+html[data-surface-theme="light"] body.fitness-app .one-priorities {
+  background:#fffdf9;
+  color:#181818;
+  border-color:#d9d3ca;
+}
+html[data-surface-theme="light"] body.fitness-app .rail-btn.active,
+html[data-surface-theme="light"] body.fitness-app .rail-btn:hover {
+  background:#f2ede5;
+}
+html[data-surface-theme="light"] body.fitness-app #entry {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(239,98,0,.11), transparent 32%),
+    radial-gradient(circle at 88% 82%, rgba(0,0,0,.025), transparent 30%),
+    #f3f0e9;
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-app-shell {
+  border-color:#d1cabf;
+  background:linear-gradient(135deg,rgba(255,255,255,.7),transparent 42%),#fffdf9;
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-appbar,
+html[data-surface-theme="light"] body.fitness-app #entry .e-entry-foot {
+  background:#f8f4ed;
+  border-color:#ddd6cb;
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-entry-intro {
+  border-color:#ddd6cb;
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-title,
+html[data-surface-theme="light"] body.fitness-app #entry .e-corner .brand-name,
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-panel-head strong,
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-copy strong {
+  color:#181818;
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-sub,
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-copy > span:not(.e-role-tags),
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-note {
+  color:#716b63;
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-panel {
+  background:radial-gradient(circle at 100% 0,rgba(239,98,0,.08),transparent 32%),#faf7f1;
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-card,
+html[data-surface-theme="light"] body.fitness-app #entry .e-system-pills span,
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-tags i,
+html[data-surface-theme="light"] body.fitness-app #entry .e-app-status b,
+html[data-surface-theme="light"] body.fitness-app #entry .e-quick-resume {
+  background:#fffdf9;
+  color:#181818;
+  border-color:#d8d1c6;
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-card:hover,
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-card[aria-pressed="true"] {
+  background:#f6efe6;
+  border-color:#ef6200;
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-topline {
+  border-color:#e1dbd2;
+  background:rgba(0,0,0,.012);
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-dashboard {
+  background:linear-gradient(180deg,rgba(239,98,0,.08),transparent 42%),#eee8df;
+  border-color:#cec6bb;
+}
+html[data-surface-theme="light"] body.fitness-app #entry .e-role-dashboard i {
+  background:linear-gradient(180deg,#fff,#e7e0d6);
+  border-color:#cfc7bc;
+}
+html[data-surface-theme="light"] body.fitness-app #modal-box {
+  background:#fffdf9;
+  color:#181818;
+  border-color:#d9d3ca;
+}
+
+/* ============================================================
+   ENTITLEMENTS · preview de funciones premium
+   ============================================================ */
+.entitlement-preview{
+  max-width:620px;margin:18px auto;padding:22px;border:1px solid var(--hair);
+  border-radius:18px;background:var(--panel);color:var(--ink)
+}
+.entitlement-lock{
+  width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--hair-strong);
+  border-radius:14px;background:var(--paper-2);color:var(--orange);font-size:20px
+}
+.entitlement-kicker{display:block;margin-top:20px;color:var(--orange);font:800 8px/1 var(--sans);letter-spacing:.14em}
+.entitlement-preview h3{max-width:520px;margin:9px 0 0;color:var(--ink);font:650 clamp(26px,6vw,38px)/1 var(--serif);letter-spacing:-.04em}
+.entitlement-preview>p{max-width:520px;margin:10px 0 0;color:var(--mute);font:500 12px/1.55 var(--sans)}
+.entitlement-status{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:8px;margin-top:20px}
+.entitlement-status>span{display:grid;gap:5px;padding:12px;border:1px solid var(--hair);border-radius:10px;background:var(--paper-2)}
+.entitlement-status small{color:var(--mute);font:750 7px/1 var(--sans);letter-spacing:.1em}.entitlement-status b{font:750 13px/1 var(--sans)}
+.entitlement-status>i{text-align:center;color:var(--orange);font-style:normal}
+.entitlement-preview-list{display:grid;gap:7px;margin:18px 0}.entitlement-preview-list span{color:var(--ink-soft);font:550 10px/1.4 var(--sans)}
+.entitlement-compare{width:100%;min-height:38px!important}
+.entitlement-modal{display:grid;gap:8px;min-width:min(520px,80vw)}
+.entitlement-plan-row{display:grid;gap:5px;padding:11px;border:1px solid var(--hair);border-radius:9px;background:var(--paper-2)}
+.entitlement-plan-row.current{border-color:var(--orange);box-shadow:inset 3px 0 var(--orange)!important}
+.entitlement-plan-row>span{display:flex;justify-content:space-between;gap:12px}.entitlement-plan-row small{color:var(--orange);font:800 8px var(--sans);letter-spacing:.08em}
+.entitlement-plan-row b{font:700 11px var(--sans)}.entitlement-plan-row em{color:var(--mute);font:500 10px/1.4 var(--sans);font-style:normal}
+.entitlement-modal>p{margin:6px 0 0;color:var(--mute);font:500 9px/1.45 var(--sans)}
+@media(max-width:620px){.entitlement-preview{margin:6px 0;padding:16px}.entitlement-status{grid-template-columns:1fr}.entitlement-status>i{transform:rotate(90deg)}}
+
+/* ============================================================
+   LIGHT · afiliado/home — override de superficies específicas
+   ============================================================ */
+html[data-surface-theme="light"] body.fitness-app.one-athlete-mode #drawer,
+html[data-surface-theme="light"] body.fitness-app.one-athlete-mode #drawer.open,
+html[data-surface-theme="light"] body.fitness-app.one-athlete-mode #drawer[data-section],
+html[data-surface-theme="light"] body.fitness-app.one-athlete-mode .drawer-head,
+html[data-surface-theme="light"] body.fitness-app.one-athlete-mode #panel-nav{
+  background:#fffdf9 !important;
+  border-color:#d9d3ca !important;
+}
+html[data-surface-theme="light"] body.fitness-app .fit-app-head h2,
+html[data-surface-theme="light"] body.fitness-app .fit-mood strong,
+html[data-surface-theme="light"] body.fitness-app .fit-today-hero h3,
+html[data-surface-theme="light"] body.fitness-app .fit-room strong,
+html[data-surface-theme="light"] body.fitness-app .profile-v2-head h2,
+html[data-surface-theme="light"] body.fitness-app .profile-v2-section summary strong{
+  color:#1a1917;
+}
+html[data-surface-theme="light"] body.fitness-app .fit-app-head>div>span,
+html[data-surface-theme="light"] body.fitness-app .fit-mood small,
+html[data-surface-theme="light"] body.fitness-app .fit-today-hero p,
+html[data-surface-theme="light"] body.fitness-app .fit-room small,
+html[data-surface-theme="light"] body.fitness-app .profile-v2-head p{
+  color:#716c64;
+}
+html[data-surface-theme="light"] body.fitness-app .fit-profile-chip,
+html[data-surface-theme="light"] body.fitness-app .fit-first-guide,
+html[data-surface-theme="light"] body.fitness-app .fit-mood,
+html[data-surface-theme="light"] body.fitness-app .fit-mood-btn,
+html[data-surface-theme="light"] body.fitness-app .fit-room-icon{
+  background:#f7f3ec;
+  border-color:#d7d0c5;
+}
+html[data-surface-theme="light"] body.fitness-app .fit-mood-btn:hover,
+html[data-surface-theme="light"] body.fitness-app .fit-mood-btn:focus-visible,
+html[data-surface-theme="light"] body.fitness-app .fit-mood-btn[aria-pressed="true"]{
+  background:#eee7dd;
+  border-color:#ef9b60;
+}
+html[data-surface-theme="light"] body.fitness-app .fit-today-hero{
+  border-color:#dfc5b2;
+  background:
+    radial-gradient(circle at 82% 20%,rgba(239,98,0,.12),transparent 29%),
+    linear-gradient(145deg,#fffdf9,#eee8df 72%);
+}
+html[data-surface-theme="light"] body.fitness-app .fit-today-hero::after{
+  border-color:rgba(239,98,0,.18);
+  box-shadow:0 0 0 26px rgba(239,98,0,.035),0 0 0 52px rgba(239,98,0,.018);
+}
+html[data-surface-theme="light"] body.fitness-app .profile-v2-avatar{
+  background:#f3eee6;
+  border-color:#d7d0c5;
+}
+html[data-surface-theme="light"] body.fitness-app .profile-v2-section{
+  background:#fffdf9 !important;
+  border-color:#d9d3ca !important;
+}
+html[data-surface-theme="light"] body.fitness-app .profile-v2-section[open] summary{
+  border-bottom-color:#ded7cc;
+}
+
+/* ============================================================
+   HUB PERSONAL · accesos secundarios
+   ============================================================ */
+.fit-hub-secondary-title{
+  display:flex;align-items:end;justify-content:space-between;gap:12px;
+  margin:18px 2px 9px
+}
+.fit-hub-secondary-title span{
+  color:var(--ink-soft);font:800 8px/1 var(--sans);letter-spacing:.14em
+}
+.fit-hub-secondary-title small{
+  color:var(--mute);font:500 8px/1 var(--sans)
+}
+.fit-hub-secondary{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px
+}
+.fit-hub-quick{
+  min-height:76px;display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:8px;
+  padding:10px;border:1px solid var(--hair);border-radius:13px;background:var(--panel);
+  color:var(--ink);text-align:left;cursor:pointer
+}
+.fit-hub-quick:hover,.fit-hub-quick:focus-visible{
+  border-color:var(--hair-strong);background:var(--paper-2);outline:none
+}
+.fit-hub-quick-icon{
+  width:29px;height:29px;display:grid;place-items:center;border:1px solid var(--hair);
+  border-radius:9px;color:var(--orange);background:var(--paper-2)
+}
+.fit-hub-quick-icon svg,.fit-hub-quick>em svg{width:15px;height:15px}
+.fit-hub-quick>span:nth-child(2){display:grid;gap:4px;min-width:0}
+.fit-hub-quick strong{font:650 11px/1.1 var(--sans)}
+.fit-hub-quick small{color:var(--mute);font:500 8px/1.2 var(--sans)}
+.fit-hub-quick>em{color:var(--orange);font:800 7px/1 var(--sans);font-style:normal;letter-spacing:.06em}
+.fit-hub-quick[data-locked="true"]{border-style:dashed}
+@media(max-width:620px){
+  .fit-hub-secondary{grid-template-columns:1fr}
+  .fit-hub-quick{min-height:62px}
+}
+
+/* LIGHT · legibilidad persistente del chrome superior */
+html[data-surface-theme="light"] body.fitness-app .brand-name,
+html[data-surface-theme="light"] body.fitness-app #drawer-title{
+  color:#1a1917 !important;
+}
+html[data-surface-theme="light"] body.fitness-app #drawer-sub,
+html[data-surface-theme="light"] body.fitness-app #topbar .mono{
+  color:#6f6961 !important;
+}
+html[data-surface-theme="light"] body.fitness-app #topbar .chip{
+  color:#282522 !important;
+  border-color:#d5cec3 !important;
+  background:#fffdf9 !important;
+}
+
+/* ============================================================
+   42 · BAYONA NOW — una decisión, un toque
+   ============================================================ */
+.fit-now-head{margin-bottom:14px}
+.fit-now-card{
+  position:relative;
+  overflow:hidden;
+  min-height:300px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:24px;
+  padding:20px;
+  border:1px solid #3a2b20;
+  border-radius:22px;
+  background:
+    radial-gradient(circle at 88% 4%,rgba(244,162,97,.20),transparent 34%),
+    radial-gradient(circle at 5% 100%,rgba(244,162,97,.06),transparent 34%),
+    linear-gradient(145deg,#151719,#0b0d0e 70%);
+  box-shadow:inset 0 1px rgba(255,255,255,.03),0 24px 70px rgba(0,0,0,.20);
+}
+.fit-now-card::after{
+  content:"";
+  position:absolute;
+  width:220px;height:220px;right:-105px;top:-105px;
+  border:1px solid rgba(244,162,97,.16);border-radius:50%;
+  box-shadow:0 0 0 34px rgba(244,162,97,.025),0 0 0 68px rgba(244,162,97,.012);
+  pointer-events:none;
+}
+.fit-now-top{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.fit-now-top>span:first-child{
+  color:#f4a261;font:850 8px/1 var(--sans);letter-spacing:.17em
+}
+.fit-now-status{display:grid;grid-template-columns:auto auto;align-items:end;gap:7px;text-align:right}
+.fit-now-status b{color:#f6f2eb;font:650 30px/.82 var(--serif);letter-spacing:-.04em}
+.fit-now-status small{padding-bottom:2px;color:#7e878b;font:800 7px/1 var(--sans);letter-spacing:.1em}
+.fit-now-copy{position:relative;z-index:1;margin-top:auto}
+.fit-now-copy h3{
+  max-width:520px;margin:0;color:#f7f4ee;
+  font:620 clamp(31px,8vw,48px)/.96 var(--serif);letter-spacing:-.045em
+}
+.fit-now-copy p{
+  max-width:590px;margin:12px 0 0;color:#9aa0a3;
+  font:500 11px/1.55 var(--sans)
+}
+.fit-now-insight{
+  width:max-content;max-width:100%;margin-top:12px;padding:7px 10px;
+  border:1px solid #292d30;border-radius:999px;background:#0d1011;
+  color:#747d81;font:650 8px/1.2 var(--sans);letter-spacing:.03em
+}
+.fit-now-actions{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:9px}
+.fit-now-primary,.fit-now-secondary{
+  min-height:48px;border-radius:12px;font:850 9px/1 var(--sans);letter-spacing:.09em;cursor:pointer
+}
+.fit-now-primary{border:1px solid #f4a261;background:#f4a261;color:#08090a}
+.fit-now-secondary{border:1px solid #303538;background:#0d1011;color:#aeb3b5}
+.fit-now-primary:focus-visible,.fit-now-secondary:focus-visible{outline:2px solid #f4a261;outline-offset:2px}
+.fit-now-card.is-recover{border-color:#34302a}
+.fit-now-question,.fit-week-title{
+  display:flex;align-items:end;justify-content:space-between;gap:12px;margin:22px 2px 10px
+}
+.fit-now-question span,.fit-week-title span{
+  color:#8a9296;font:800 8px/1 var(--sans);letter-spacing:.14em
+}
+.fit-now-question small,.fit-week-title small{color:#555d61;font:500 8px/1 var(--sans)}
+.fit-now-needs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fit-now-need{
+  min-height:86px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;
+  padding:12px;border:1px solid #24292c;border-radius:14px;background:#0d1011;
+  color:#eee;text-align:left;cursor:pointer
+}
+.fit-now-need:hover,.fit-now-need:focus-visible{border-color:#654225;background:#111415;outline:none}
+.fit-now-need strong{font:700 11px/1.1 var(--sans)}
+.fit-now-need small{color:#687074;font:500 8px/1.3 var(--sans)}
+.fit-now-need-ask{border-color:#3b2c21;background:linear-gradient(145deg,#15100d,#0e1011)}
+.fit-now-need-ask strong{color:#f4a261}
+.fit-now-ask{
+  width:100%;min-height:58px;display:grid;grid-template-columns:26px auto 1fr;align-items:center;gap:10px;
+  margin-top:10px;padding:10px 14px;border:1px solid #33291f;border-radius:14px;
+  background:linear-gradient(90deg,rgba(244,162,97,.08),#0d1011 42%);color:#d9d7d2;text-align:left;cursor:pointer
+}
+.fit-now-ask>span{color:#f4a261;font-size:19px}
+.fit-now-ask>strong{font:800 9px/1 var(--sans);letter-spacing:.08em;white-space:nowrap}
+.fit-now-ask>small{overflow:hidden;color:#737b7f;font:500 8px/1.25 var(--sans);text-overflow:ellipsis;white-space:nowrap}
+.fit-now-more{display:flex;justify-content:center;gap:4px;margin:15px 0 4px}
+.fit-now-more button{
+  min-height:34px;padding:0 10px;border:0;background:transparent;color:#626a6e;
+  font:650 8px/1 var(--sans);cursor:pointer
+}
+.fit-now-more button:hover,.fit-now-more button:focus-visible{color:#f4a261;outline:none}
+.fit-bayona-fab{
+  position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom));z-index:78;
+  min-height:42px;display:flex;align-items:center;gap:8px;padding:0 13px;
+  border:1px solid #6b4528;border-radius:999px;background:rgba(14,15,16,.94);color:#f0ede7;
+  box-shadow:0 12px 35px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.04);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer
+}
+.fit-bayona-fab span{color:#f4a261;font-size:16px}
+.fit-bayona-fab strong{font:850 8px/1 var(--sans);letter-spacing:.11em}
+body:not(.entered) .fit-bayona-fab{display:none}
+body.fitness-app.session-active .fit-bayona-fab{opacity:.7}
+@media(max-width:620px){
+  .fit-now-card{min-height:330px;padding:18px}
+  .fit-now-actions{grid-template-columns:1fr}
+  .fit-now-needs{grid-template-columns:1fr 1fr}
+  .fit-now-need{min-height:78px}
+  .fit-now-ask{grid-template-columns:24px 1fr}
+  .fit-now-ask>small{grid-column:2;white-space:normal;margin-top:-4px}
+  .fit-bayona-fab{right:12px;bottom:calc(72px + env(safe-area-inset-bottom));min-height:40px;padding:0 11px}
+}
+html[data-surface-theme="light"] body.fitness-app .fit-now-card{
+  border-color:#dec4ad;
+  background:radial-gradient(circle at 88% 4%,rgba(226,126,52,.13),transparent 34%),linear-gradient(145deg,#fffdfa,#f5f0ea 72%);
+  box-shadow:0 18px 48px rgba(64,45,29,.08)
+}
+html[data-surface-theme="light"] body.fitness-app .fit-now-copy h3,
+html[data-surface-theme="light"] body.fitness-app .fit-now-status b{color:#211b17}
+html[data-surface-theme="light"] body.fitness-app .fit-now-copy p{color:#665f5a}
+html[data-surface-theme="light"] body.fitness-app .fit-now-insight,
+html[data-surface-theme="light"] body.fitness-app .fit-now-need,
+html[data-surface-theme="light"] body.fitness-app .fit-now-ask,
+html[data-surface-theme="light"] body.fitness-app .fit-now-secondary{background:#fffaf5;border-color:#e1d7ce;color:#3d3732}
+html[data-surface-theme="light"] body.fitness-app .fit-bayona-fab{background:rgba(255,250,245,.96);color:#2a241f;border-color:#d59665}
+
+body[data-section="hoy"] .fit-bayona-fab{display:none}
+
+/* ============================================================
+   43 · BAYONA LIFE OS — planificador diario universal
+   ============================================================ */
+.fit-life-day{
+  width:100%;display:grid;gap:11px;margin-top:14px;padding:15px 16px;
+  border:1px solid #2b3033;border-radius:15px;background:#0d1011;color:#eee;
+  text-align:left;cursor:pointer
+}
+.fit-life-day:hover,.fit-life-day:focus-visible{border-color:#654225;outline:none}
+.fit-life-day-kicker{color:#f4a261;font:850 8px/1 var(--sans);letter-spacing:.14em}
+.fit-life-day-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.fit-life-day-head strong{font:700 13px/1.25 var(--sans)}
+.fit-life-day-head b{color:#7c8589;font:700 10px/1 var(--sans)}
+.fit-life-day-list{display:grid;gap:7px}
+.fit-life-day-list>span{display:grid;grid-template-columns:48px 1fr;gap:9px;align-items:center}
+.fit-life-day-list i{color:#747d81;font:700 9px/1 var(--sans);font-style:normal}
+.fit-life-day-list em{overflow:hidden;color:#c9cccd;font:500 10px/1.2 var(--sans);font-style:normal;text-overflow:ellipsis;white-space:nowrap}
+.fit-life-day>small{color:#70787c;font:750 8px/1 var(--sans);letter-spacing:.08em}
+
+.planner-head{display:grid;gap:9px;margin-bottom:18px}
+.planner-head h3{margin:0;color:var(--fit-ink);font:650 clamp(28px,7vw,42px)/1 var(--serif);letter-spacing:-.035em}
+.planner-head p{max-width:58ch;margin:0;color:var(--fit-muted);font:500 11px/1.55 var(--sans)}
+.planner-date-nav{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;margin-top:8px}
+.planner-date-nav button{min-height:44px;border:1px solid var(--hair);border-radius:11px;background:var(--fit-card);color:var(--fit-ink);cursor:pointer}
+.planner-date-main{display:grid;place-items:center;gap:3px}
+.planner-date-main strong{text-transform:capitalize;font:700 11px/1.1 var(--sans)}
+.planner-date-main small{color:var(--fit-muted);font:750 7px/1 var(--sans);letter-spacing:.09em}
+
+.planner-progress{display:grid;gap:9px;padding:13px 14px;margin-bottom:12px;border:1px solid var(--hair);border-radius:13px;background:var(--fit-card)}
+.planner-progress>div{display:flex;justify-content:space-between;gap:12px}
+.planner-progress span,.planner-progress small{color:var(--fit-muted);font:750 8px/1.25 var(--sans);letter-spacing:.08em}
+.planner-progress strong{color:var(--fit-ink);font:700 11px/1 var(--sans)}
+.planner-progress>i{height:3px;overflow:hidden;border-radius:999px;background:var(--hair)}
+.planner-progress>i>b{display:block;height:100%;background:#f4a261}
+
+.planner-actions{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:7px;margin-bottom:16px}
+.planner-actions .btn{margin:0;min-width:0;padding-inline:10px;font-size:8px}
+
+.planner-timeline{position:relative;display:grid;gap:8px;margin:0 0 18px}
+.planner-timeline::before{content:"";position:absolute;left:61px;top:0;bottom:0;width:1px;background:var(--hair);pointer-events:none}
+.planner-item{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 10px 12px 0;border:1px solid var(--hair);border-left:2px solid #697176;border-radius:13px;background:var(--fit-card)}
+.planner-item.type-training{border-left-color:#f4a261}
+.planner-item.type-work,.planner-item.type-focus{border-left-color:#8b949a}
+.planner-item.type-meal{border-left-color:#b48b65}
+.planner-item.type-recovery{border-left-color:#7d8e86}
+.planner-item.type-personal{border-left-color:#9a7f89}
+.planner-item.is-done{opacity:.55}
+.planner-item.is-done h4{text-decoration:line-through;text-decoration-thickness:1px}
+.planner-time{position:relative;z-index:1;padding-top:4px;background:var(--fit-card);color:var(--fit-muted);font:750 8px/1.2 var(--sans);text-align:center}
+.planner-item-main{min-width:0}
+.planner-item-top{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px}
+.planner-type,.planner-source{padding:4px 6px;border:1px solid var(--hair);border-radius:999px;color:var(--fit-muted);font:750 7px/1 var(--sans);letter-spacing:.05em;text-transform:uppercase}
+.planner-source{border-color:#3a2d22;color:#c88c5f}
+.planner-item h4{margin:0;color:var(--fit-ink);font:700 12px/1.25 var(--sans)}
+.planner-meta{margin-top:5px;color:var(--fit-muted);font:500 9px/1.35 var(--sans)}
+.planner-item-actions{display:flex;gap:4px}
+.planner-icon-btn{width:28px;height:28px;display:grid;place-items:center;padding:0;border:1px solid var(--hair);border-radius:8px;background:transparent;color:var(--fit-muted);font:700 12px/1 var(--sans);cursor:pointer}
+.planner-icon-btn:hover,.planner-icon-btn:focus-visible{border-color:#765033;color:#f4a261;outline:none}
+.planner-empty{display:grid;gap:6px;padding:24px 16px;border:1px dashed var(--hair);border-radius:14px;text-align:center}
+.planner-empty strong{color:var(--fit-ink);font:650 14px/1.2 var(--serif)}
+.planner-empty span{color:var(--fit-muted);font:500 10px/1.45 var(--sans)}
+
+.planner-connections-card,.planner-ai-card{width:100%;display:grid;align-items:center;gap:11px;margin-top:9px;padding:14px;border:1px solid var(--hair);border-radius:14px;background:var(--fit-card);color:var(--fit-ink);text-align:left;cursor:pointer}
+.planner-connections-card{grid-template-columns:1.2fr 1fr auto}
+.planner-connections-card span{display:grid;gap:4px}
+.planner-connections-card small{color:#f4a261;font:800 7px/1 var(--sans);letter-spacing:.1em}
+.planner-connections-card strong{font:700 11px/1.2 var(--sans)}
+.planner-connections-card>span:nth-child(2){color:var(--fit-muted);font:500 9px/1.35 var(--sans)}
+.planner-connections-card>b{color:#f4a261}
+.planner-ai-card{grid-template-columns:26px 1fr;margin-bottom:8px;border-color:#3a2d22;background:linear-gradient(90deg,rgba(244,162,97,.07),var(--fit-card))}
+.planner-ai-card>span:first-child{color:#f4a261;font-size:18px}
+.planner-ai-card>span:last-child{display:grid;gap:4px}
+.planner-ai-card strong{font:700 11px/1.2 var(--sans)}
+.planner-ai-card small{color:var(--fit-muted);font:500 9px/1.35 var(--sans)}
+
+.planner-modal,.planner-connections{display:grid;gap:12px}
+.planner-field{display:grid;gap:6px}
+.planner-field>span{color:var(--fit-muted);font:750 8px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase}
+.planner-field input,.planner-field select,.planner-field textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #303538;border-radius:10px;background:#0a0c0d;color:#f1efeb;font:500 12px/1.35 var(--sans);outline:none}
+.planner-field textarea{resize:vertical}
+.planner-field input:focus,.planner-field select:focus,.planner-field textarea:focus{border-color:#b86d37;box-shadow:0 0 0 3px rgba(244,162,97,.08)}
+.planner-form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.planner-modal-actions{display:grid;grid-template-columns:.7fr 1.3fr;gap:8px;margin-top:4px}
+.planner-connect-scroll{max-height:min(56vh,520px);overflow:auto;padding-right:4px}
+.planner-connect-group{display:grid;gap:6px;margin:12px 0 16px}
+.planner-connect-group h4{margin:0;color:#858d91;font:800 8px/1 var(--sans);letter-spacing:.1em}
+.planner-connector{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px;border:1px solid #262b2e;border-radius:10px;background:#0b0d0e}
+.planner-connector>span{display:grid;gap:4px}
+.planner-connector strong{color:#e7e5e1;font:650 10px/1.2 var(--sans)}
+.planner-connector small{color:#666f73;font:500 8px/1.3 var(--sans)}
+.planner-connector em{max-width:112px;color:#747d81;font:750 7px/1.2 var(--sans);font-style:normal;text-align:right}
+.planner-connector em.is-ready{color:#f4a261}
+
+@media(max-width:620px){
+  .planner-actions{grid-template-columns:1fr 1fr}.planner-actions .btn:first-child{grid-column:1/-1}
+  .planner-item{grid-template-columns:46px minmax(0,1fr)}
+  .planner-timeline::before{left:54px}
+  .planner-item-actions{grid-column:2;justify-content:flex-end;margin-top:3px}
+  .planner-connections-card{grid-template-columns:1fr auto}.planner-connections-card>span:nth-child(2){grid-column:1/-1;grid-row:2}
+  .planner-form-row{grid-template-columns:1fr}
+}
+
+.planner-connect-action{padding:7px 9px;border:1px solid #6a4529;border-radius:8px;background:rgba(244,162,97,.08);color:#f4a261;font:800 7px/1 var(--sans);letter-spacing:.06em;cursor:pointer}
+.planner-connect-action:disabled{opacity:.55;cursor:wait}
+
+.planner-inbox{display:grid;gap:8px;margin:0 0 14px;padding:11px;border:1px solid #3b2a1d;border-radius:14px;background:rgba(244,162,97,.035)}
+.planner-inbox-head{display:flex;align-items:center;justify-content:space-between;color:#f4a261;font:800 8px/1 var(--sans);letter-spacing:.09em}
+.planner-inbox-head b{display:grid;place-items:center;min-width:22px;height:22px;border:1px solid #5e4029;border-radius:999px}
+.planner-inbox-card{display:grid;gap:7px;padding:11px;border:1px solid var(--hair);border-radius:11px;background:var(--fit-card)}
+.planner-inbox-card>strong{color:var(--fit-ink);font:700 11px/1.25 var(--sans)}
+.planner-inbox-card>p{display:-webkit-box;overflow:hidden;margin:0;color:var(--fit-muted);font:500 9px/1.4 var(--sans);-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.planner-inbox-actions{display:grid;grid-template-columns:1fr 1.35fr auto;gap:6px;align-items:center}
+.planner-inbox-actions .btn{margin:0;padding:8px 9px;font-size:7px}
+
+/* LIFE GAME 1.0.8 · capas opcionales sobre Mi Día y Progreso existentes */
+.planner-area{border:1px solid #5a4430;border-radius:999px;padding:4px 7px;color:#e5ae75;font:750 7px/1 var(--sans);text-transform:uppercase}
+.planner-growth{margin:0 0 14px;border:1px solid var(--hair);border-radius:13px;background:var(--fit-card);overflow:hidden}
+.planner-growth-summary{display:flex;flex-direction:column;gap:5px;padding:14px 16px;color:var(--fit-ink);cursor:pointer;list-style-position:inside}
+.planner-growth-summary strong{font:800 10px/1.25 var(--sans);letter-spacing:.06em}
+.planner-growth-summary small{color:var(--fit-muted);font:500 9px/1.45 var(--sans)}
+.planner-growth-grid{display:grid;gap:11px;padding:0 13px 14px}
+.planner-growth-area{display:grid;gap:6px;padding:12px;border:1px solid var(--hair);border-radius:10px;background:rgba(255,255,255,.018)}
+.planner-growth-area-head{display:grid;gap:4px}
+.planner-growth-area-head strong{color:#f0ad6a;font:800 9px/1 var(--sans);letter-spacing:.09em}
+.planner-growth-area-head small{color:var(--fit-muted);font:500 9px/1.3 var(--sans)}
+.planner-growth-idea{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.planner-growth-idea span{color:var(--fit-ink);font:500 10px/1.4 var(--sans)}
+.planner-growth-add{flex:0 0 auto;min-width:30px;min-height:30px;padding:5px 8px;border:1px solid #755030;border-radius:7px;color:#f4a261;background:rgba(244,162,97,.06);font:800 9px/1 var(--sans);cursor:pointer}
+.planner-growth-add:disabled{opacity:.55;cursor:default}
+.life-rank-card{--rank-accent:#a9784a;display:grid;gap:13px;padding:16px;margin:0 0 18px;border:1px solid color-mix(in srgb,var(--rank-accent),transparent 58%);border-radius:16px;background:linear-gradient(132deg,color-mix(in srgb,var(--rank-accent),transparent 91%),var(--fit-card) 70%);color:var(--fit-ink)}
+.life-rank-card.tier-bronze{--rank-accent:#a87955}
+.life-rank-card.tier-silver{--rank-accent:#aeb5b5}
+.life-rank-card.tier-gold{--rank-accent:#e0ac60}
+.life-rank-card.tier-platinum{--rank-accent:#e4c8a1}
+.life-rank-card.tier-ascendant{--rank-accent:#ed9454}
+.life-rank-card.tier-legend{--rank-accent:#f4a261}
+.life-rank-top{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:14px}
+.life-rank-badge{height:76px;display:grid;place-items:center;position:relative;border:1px solid var(--rank-accent);border-radius:20px;clip-path:polygon(50% 0%,95% 23%,95% 77%,50% 100%,5% 77%,5% 23%);background:linear-gradient(145deg,color-mix(in srgb,var(--rank-accent),transparent 66%),transparent 75%);color:var(--rank-accent)}
+.life-rank-badge span{font:500 49px/1 var(--serif)}
+.life-rank-badge small{position:absolute;bottom:12px;font:800 9px/1 var(--sans)}
+.life-rank-info{display:grid;gap:6px;min-width:0}
+.life-rank-kicker{color:var(--rank-accent);font:850 8px/1.2 var(--sans);letter-spacing:.11em}
+.life-rank-info h3{margin:0;color:var(--fit-ink);font:700 clamp(21px,6vw,30px)/1.05 var(--serif)}
+.life-rank-info p{margin:0;color:var(--fit-muted);font:500 10px/1.5 var(--sans)}
+.life-rank-meter>i{display:block;overflow:hidden;width:100%;height:5px;border-radius:999px;background:var(--hair)}
+.life-rank-meter b{display:block;height:100%;border-radius:inherit;background:var(--rank-accent)}
+.life-rank-details>summary{color:var(--rank-accent);font:850 9px/1.3 var(--sans);letter-spacing:.08em;cursor:pointer}
+.life-rank-ladder{display:grid;gap:5px;list-style:none;margin:13px 0 0;padding:0;max-height:330px;overflow-y:auto}
+.life-rank-ladder li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--hair);border-radius:8px;opacity:.46}
+.life-rank-ladder li.is-reached{opacity:.82}
+.life-rank-ladder li.is-current{border-color:var(--rank-accent);opacity:1;background:color-mix(in srgb,var(--rank-accent),transparent 94%)}
+.life-rank-step-badge{color:var(--rank-accent);font-size:17px}
+.life-rank-ladder strong{font:750 9px/1.2 var(--sans)}
+.life-rank-ladder small{color:var(--fit-muted);font:700 8px/1.2 var(--sans)}
+@media(max-width:380px){.life-rank-top{grid-template-columns:60px 1fr;gap:10px}.life-rank-badge{height:65px}.life-rank-info h3{font-size:19px}.life-rank-ladder small{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.planner-growth-add,.life-rank-card *{animation:none!important;transition:none!important}}
+
+/* Mi Día 2.0: planner PRO sin añadir otra navegación */
+.planner-view-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 14px;padding:4px;border:1px solid var(--hair);border-radius:12px;background:var(--fit-card)}
+.planner-view-tabs button{min-height:38px;border:0;border-radius:8px;background:transparent;color:var(--fit-muted);font:800 9px/1 var(--sans);letter-spacing:.07em;cursor:pointer}
+.planner-view-tabs button.active{background:rgba(244,162,97,.14);color:#f4a261;box-shadow:inset 0 0 0 1px rgba(244,162,97,.35)}
+.planner-time small{display:block;padding-bottom:4px;font-size:9px;color:#f4a261}
+.planner-hint{margin:0 0 8px;color:var(--fit-muted);font:500 10px/1.5 var(--sans)}
+.planner-subtasks{display:grid;gap:7px;margin-top:8px;padding:8px 0;border-top:1px solid var(--hair)}
+.planner-subtasks>small{color:var(--fit-muted);font:700 9px/1.2 var(--sans)}
+.planner-subtask{display:flex;align-items:flex-start;gap:8px;min-height:32px;color:var(--fit-ink);font:500 10px/1.45 var(--sans);cursor:pointer}
+.planner-subtask input{width:17px;height:17px;flex:0 0 auto;accent-color:#f4a261}
+.planner-subtask input:checked+span{opacity:.6;text-decoration:line-through}
+.planner-priority-tag,.planner-repeat-badge{display:inline-block;margin-top:5px;margin-right:5px;padding:4px 7px;border-radius:6px;border:1px solid var(--hair);color:var(--fit-muted);font:750 8px/1 var(--sans)}
+.planner-priority-tag{color:#f4a261;border-color:rgba(244,162,97,.35)}
+.planner-missions{display:grid;gap:8px;margin-bottom:14px;padding:13px;border:1px solid var(--hair);border-radius:12px;background:var(--fit-card)}
+.planner-missions-head{display:grid;gap:4px}
+.planner-missions-head strong{color:var(--fit-ink);font:800 10px/1.2 var(--sans);letter-spacing:.07em}
+.planner-missions-head small{color:var(--fit-muted);font:500 9px/1.3 var(--sans)}
+.planner-mission{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid var(--hair);border-radius:9px}
+.planner-mission>div{display:grid;gap:4px}
+.planner-mission strong{color:var(--fit-ink);font:700 11px/1.3 var(--sans)}
+.planner-mission small{color:var(--fit-muted);font:500 9px/1.3 var(--sans)}
+.planner-mission button{min-height:34px;max-width:130px;padding:5px 8px;border:1px solid #6e4a30;border-radius:8px;color:#f4a261;background:rgba(244,162,97,.08);font:800 8px/1.2 var(--sans);cursor:pointer}
+.planner-mission button:disabled{opacity:.6;cursor:default}
+.planner-quick-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 0 13px}
+.planner-quick-add input{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--fit-card);color:var(--fit-ink);font:500 11px/1.3 var(--sans)}
+.planner-quick-add input:focus-visible{outline:2px solid #b77845;outline-offset:2px}
+.planner-quick-submit{min-height:43px;padding:9px 11px;border:1px solid #a86531;border-radius:10px;background:#a65c27;color:#fff;font:800 9px/1.1 var(--sans);letter-spacing:.02em;cursor:pointer}
+
+/* Life Game · five areas inside existing Mi Día; collapsed to preserve calm UI */
+.planner-life-missions{margin:0 0 13px;border:1px solid #60452e;border-radius:13px;background:linear-gradient(120deg,rgba(244,162,97,.07),var(--fit-card) 75%);overflow:hidden}
+.planner-life-missions-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;cursor:pointer;list-style-position:inside}
+.planner-life-missions-head strong{font:800 10px/1.3 var(--sans);letter-spacing:.07em;color:var(--fit-ink)}
+.planner-life-missions-head span{color:#f4a261;font:800 9px/1.3 var(--sans);text-align:right}
+.planner-life-missions-note{margin:0;padding:0 14px 9px;color:var(--fit-muted);font:500 10px/1.5 var(--sans)}
+.planner-life-mission{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;margin:0 12px 8px;padding:11px 10px;border:1px solid var(--hair);border-radius:9px}
+.planner-life-mission:last-child{margin-bottom:12px}
+.planner-life-mission-info{display:grid;gap:5px}
+.planner-life-mission-info strong{font:750 11px/1.2 var(--sans);color:var(--fit-ink)}
+.planner-life-mission-info small{font:500 9px/1.3 var(--sans);color:var(--fit-muted)}
+.planner-life-mission-action{min-width:74px;min-height:36px;border:1px solid #7e5232;border-radius:8px;background:rgba(244,162,97,.09);color:#f4a261;font:800 9px/1 var(--sans);cursor:pointer}
+.planner-life-mission-action:disabled{opacity:.5;cursor:default}
+@media(max-width:380px){.planner-life-missions-head{flex-wrap:wrap}.planner-life-mission{grid-template-columns:minmax(0,1fr) 80px}}
+
+.life-areas-summary{margin:0 0 15px;border:1px solid var(--hair);border-radius:12px;background:var(--fit-card);overflow:hidden}
+.life-areas-summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;list-style-position:inside}
+.life-areas-summary-head strong{font:800 10px/1.2 var(--sans);color:var(--fit-ink)}
+.life-areas-summary-head span{font:750 9px/1.2 var(--sans);color:#f4a261;text-align:right}
+.life-areas-progress-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--hair)}
+.life-areas-progress-row>span{font:700 10px/1.2 var(--sans);color:var(--fit-ink)}
+.life-areas-progress-row small{font:500 9px/1.2 var(--sans);color:var(--fit-muted);text-align:right}
+
+/* BAYONA APP · Trainingym catalog audit for verified coach UI. */
+.tg-app-audit{margin:20px 0 24px;padding:22px;border:1px solid #48515b;border-radius:18px;background:linear-gradient(160deg,#181e23,#101419)}
+.tg-app-audit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:18px}
+.tg-app-audit-head h3{font-size:clamp(22px,2.6vw,30px);line-height:1.18;letter-spacing:-.035em;color:#f1d1b1;margin:10px 0}
+.tg-app-audit-head p{font-size:12px;line-height:1.6;color:#acb3b8;margin:0;max-width:680px}
+.tg-app-audit-lock{border:1px solid #615241;color:#e6c3a0;border-radius:30px;padding:8px 10px;font-size:10px;white-space:nowrap}
+.tg-app-audit-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-bottom:18px}
+.tg-app-audit-kpi{text-align:left;min-width:0;display:flex;flex-direction:column;gap:8px;background:#20262b;border:1px solid #48515b;color:#e8cfb1;border-radius:12px;padding:14px 12px;cursor:pointer}
+.tg-app-audit-kpi strong{font-size:clamp(19px,2vw,28px);font-variant-numeric:tabular-nums;line-height:1}
+.tg-app-audit-kpi small{font-size:9px;letter-spacing:.05em;color:#aeb9be}
+.tg-app-audit-kpi.active{background:#513421;border-color:#e6a169}
+.tg-app-audit-kpi:focus-visible,.tg-app-audit-open:focus-visible{outline:2px solid #f4a261;outline-offset:3px}
+.tg-app-audit-toolbar{display:flex;gap:15px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tg-app-audit-toolbar input{min-width:0;flex:1;border:1px solid #53606b;border-radius:10px;background:#141b21;color:#f3e6d6;padding:12px 14px}
+.tg-app-audit-count{color:#edc5a1;white-space:nowrap;font-size:12px}
+.tg-app-audit-row{display:grid;grid-template-columns:56px minmax(0,1fr) 175px auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #354047}
+.tg-app-audit-id{color:#d3ab83;font-family:monospace}
+.tg-app-audit-info{min-width:0;display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere}
+.tg-app-audit-info strong{color:#f3e7d9;font-size:13px}
+.tg-app-audit-info span{color:#9aabb7;font-size:11px}
+.tg-app-audit-state{font-size:10px;color:#c5b7a8}
+.tg-app-audit-state-error{color:#ffa88b}
+.tg-app-audit-open{white-space:nowrap}
+.tg-app-audit-pager{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:16px;font-size:12px;color:#b0bec8}
+.tg-app-audit-empty{padding:20px;color:#c4b4a8}
+.tg-app-audit-note{font-size:10px;line-height:1.6;color:#9facb6;margin:17px 0 0}
+@media(max-width:900px){.tg-app-audit-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.tg-app-audit-row{grid-template-columns:55px 1fr auto}.tg-app-audit-state{grid-column:2}}
+@media(max-width:600px){.tg-app-audit{padding:15px}.tg-app-audit-head{display:block}.tg-app-audit-lock{display:inline-block;margin-top:13px}.tg-app-audit-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tg-app-audit-toolbar{align-items:stretch;flex-direction:column}.tg-app-audit-count{text-align:right}.tg-app-audit-row{grid-template-columns:45px minmax(0,1fr);gap:8px}.tg-app-audit-state{grid-column:2}.tg-app-audit-open{grid-column:2;justify-self:start}.tg-app-audit-pager{gap:5px}.tg-app-audit-pager button{padding:8px 10px}}
+
+/* ANDROID 16 SAFE AREA · Capacitor 8 SystemBars CSS insets.
+   ONE v12 has a 52px header and navigation INSIDE #drawer. */
+:root {
+  --bayona-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --bayona-safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --bayona-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --bayona-safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+@media (max-width: 900px) {
+  body.fitness-app #topbar {
+    top: var(--bayona-safe-top);
+    height: var(--pro-top);
+    padding-left: calc(16px + var(--bayona-safe-left));
+    padding-right: calc(16px + var(--bayona-safe-right));
+  }
+  /* Match ONE v12's higher specificity and push the complete drawer
+     below both the status bar and the BAYONA toolbar. */
+  body.fitness-app.one-athlete-mode #drawer,
+  body.fitness-app.one-athlete-mode #drawer.open,
+  body.fitness-app.one-athlete-mode #drawer[data-section],
+  body.fitness-app.one-coach-mode #drawer,
+  body.fitness-app.one-coach-mode #drawer.open,
+  body.fitness-app.one-coach-mode #drawer[data-section] {
+    top: calc(var(--pro-top) + var(--bayona-safe-top));
+    bottom: 0;
+  }
+  body.fitness-app #panel-nav {
+    padding-left: calc(8px + var(--bayona-safe-left));
+    padding-right: calc(8px + var(--bayona-safe-right));
+  }
+}
+/* Profile form must be readable in light AND dark themes.
+   The 1.0.31-beta Android screenshot had dark labels on a dark panel. */
+body.fitness-app .personal-form {
+  background: var(--fit-surface);
+  color: var(--fit-ink);
+  border-radius: 12px;
+  padding: 16px;
+}
+body.fitness-app .personal-form > label:not(.personal-check),
+body.fitness-app .personal-form .personal-check {
+  color: var(--fit-ink);
 }

@@ -309,9 +309,12 @@ assert(!/>[^<>]*\S[^<>]*<\//.test(index.match(/<button id="cmd-chip"[\s\S]*?<\/b
   "y no lleva texto escrito a mano: el atajo correcto lo pone la capa según el sistema");
 assert(/from "\.\/ui\/command\.js"/.test(ui) && /installPaleta\(\)/.test(ui), "la app instala la paleta al arrancar");
 assert(sw.includes("./js/comandos.js") && sw.includes("./js/ui/command.js"), "el service worker precachea los dos (funciona sin red)");
-assert(Number(sw.match(/bayona-shell-v(\d+)/)?.[1]) >= 22, "y la versión del precache ha subido (si no, el shell viejo gana)");
+assert(Number(sw.match(/bayona-shell-v(\d+)/)?.[1]) >= 58, "precache v58 actualiza la integración familiar");
 const hojas = [...index.matchAll(/<link[^>]+href="(css\/[^"]+)"/g)].map((m) => m[1].split("?")[0]);
-assert(hojas[hojas.length - 1] === "css/pro.css", "pro.css sigue siendo la última hoja");
+// pro.css sigue siendo la última hoja DE PRODUCTO. Las únicas capas posteriores
+// son marca y Front Door; auth.css vive bajo #bayona-auth-gate y no repinta la app.
+assert(hojas.slice(-3).join("|") === "css/pro.css|css/bayona-brand.css|css/auth.css",
+  "pro.css es la última hoja de producto; después solo marca + Front Door", hojas.join(" → "));
 for (const sel of [".cmd-chip", "#cmd-layer", "#cmd-box", ".cmd-fila", ".cmd-fila-g", ".cmd-pie", "kbd", ".cmd-vacio", ".cmd-atajos"]) {
   assert(pro.includes(sel), `pro.css da estilo a ${sel}`);
 }
@@ -320,7 +323,9 @@ const alto = Number((bloqueFila.match(/min-height:\s*(\d+)px/) || [])[1]);
 assert(alto > 0 && alto <= 36, `la fila mide ${alto || "?"} px (pro: densa, no un ladrillo)`);
 assert(/border-left-color:\s*var\(--fit-ink\)/.test(bloqueFila), "la fila activa se marca con un filete, no solo con el color");
 assert(/background:\s*var\(--fit-bg\)/.test(bloqueFila), "y con un fondo: se distingue sin depender del color");
-const bloqueCaja = pro.slice(pro.indexOf("body.fitness-app #cmd-box {"));
+const iniCaja = pro.indexOf("body.fitness-app #cmd-box {");
+const finCaja = pro.indexOf("body.fitness-app .cmd-cabecera", iniCaja);
+const bloqueCaja = pro.slice(iniCaja, finCaja);
 assert(!/linear-gradient/.test(bloqueCaja) && !/backdrop-filter/.test(bloqueCaja), "la paleta es plana: ni degradado ni cristal");
 assert((bloqueCaja.match(/box-shadow:[^;]*!important/) || []).length === 1, "con una única sombra, la de una capa que flota (igual que el modal)");
 assert(/coincideAtajo\(e, "mod\+k"\)/.test(fuente), "⌘K abre la paleta desde cualquier sitio");
